@@ -1,0 +1,2052 @@
+/**************************************************************************************************/
+/*
+ * @Company     : Baluns Technologies
+
+ */
+/**************************************************************************************************/
+
+#include "process_image.hpp"
+
+#include <unistd.h>
+#include <chrono>
+#include <opencv2/opencv.hpp>
+#include <opencv2/text.hpp>
+#include <sys/stat.h>
+
+#include <stdio.h>
+#include <fcntl.h>   /* File Control Definitions           */
+#include <termios.h> /* POSIX Terminal Control Definitions */
+#include <errno.h>   /* ERROR Number Definitions           */
+#include <cmath>
+
+#include <opencv2/imgproc/imgproc.hpp>
+#include <opencv2/opencv.hpp>
+#include <opencv2/highgui/highgui_c.h>
+
+#include "application_configurations/app_constants.hpp"
+#include "io_nayanam/gpio_functions.hpp"
+#include "constants.hpp"
+
+#include <boost/property_tree/ptree.hpp>
+#include <boost/property_tree/xml_parser.hpp>
+//#include "phidget22.h"
+
+#include <algorithm>    // std::sort
+
+
+
+namespace pt = boost::property_tree;
+
+#ifdef ENABLE_MODBUS
+#include "modbus/modbus.hpp"
+modbus mb = modbus(MB_IP_ADDRESS, MB_PORT);
+#endif
+#ifdef ENABLE_CUSTOM_TCP
+#include "tcp_communication/tcp_communication.hpp"
+nuera::TCPCommunication custom_tcp( PORT_NO, BUF_SIZE, TIMEOUT, false );
+#endif
+
+#include "pattern_match.hpp"
+
+//*****************  Add required Global Instantiation and Declarations below  *****************//
+//#define ENABLE_EXAMPLE
+using namespace std;
+using namespace cv;
+nuera::PatternMatching pat_mat;
+
+int fd;/*File Descriptor*/
+//PhidgetReturnCode res;
+//PhidgetDigitalOutputHandle ch0;
+
+struct roi_info roi;
+cv::Mat template_image;
+cv::Mat mask_image;
+cv::Mat output_image;
+cv::Mat rescaled_image;
+cv::Mat greyimage;
+std::string write_string;
+auto color= cvScalar(0,255,0);
+float scale = 1;
+float cycles = 0.0;
+auto cycle_start = std::chrono::high_resolution_clock::now();
+string job_select = "";
+int pattern_match_status;
+int pass_count = 0, loop = 0;
+int fail_count = 0;
+bool matching_pass = false;
+bool alignment_fails = false;
+nuera::data_pair new_data;
+cv::Mat tmp_gray1 ,tmp_gray2;
+string path= "/home/ubilinux/config_files/";
+string update_path = "";
+// Create empty property tree object
+pt::ptree tree;
+cv::Mat temp_resize;
+int width = 250;
+int width_angle = 0;
+
+struct myclass_a
+ {
+    bool operator() (cv::Point pt1, cv::Point pt2) { return (pt1.y < pt2.y);}
+} ysort_a;
+
+struct myclass_d
+{
+   bool operator() (cv::Point pt1, cv::Point pt2) { return (pt1.y > pt2.y);}
+} ysort_d;
+
+bool sortbysec(const pair<pair<int,int>,int> &a, const pair<pair<int,int>,int> &b)
+  {
+    return (a.second > b.second);
+  }
+
+bool FileExists(const std::string& name)
+  {
+    struct stat buffer;
+    return (stat (name.c_str(), &buffer) == 0);
+  }
+
+//  void CCONV setStateDone(PhidgetHandle phid, void *ctx, PhidgetReturnCode res) {
+//	usleep(1000);
+//       PhidgetDigitalOutput_setState((PhidgetDigitalOutputHandle)phid, 0);
+////       PhidgetDigitalOutput_setState(ch0, 0);
+//	// Async call completed
+//}
+
+int init_image_processing(struct nuera::app_configs *get)
+ {
+   // add all the required initializing sequences below
+   APRINT("initializing sequence");
+  //  PhidgetDigitalOutput_create(&ch0);
+  //  Phidget_setIsHubPortDevice((PhidgetHandle)ch0, 1);
+  //  Phidget_setHubPort((PhidgetHandle)ch0, 0);
+  //  res = Phidget_openWaitForAttachment((PhidgetHandle)ch0, PHIDGET_TIMEOUT_DEFAULT);
+  //  if (res != EPHIDGET_OK)
+  //  return 1; // Exit in error
+
+   fd = open("/dev/ttyACM0",O_RDWR | O_NOCTTY | O_NDELAY);
+   /* ttyUSB0 is the FT232 based USB2SERIAL Converter   */
+   /* O_RDWR Read/Write access to serial port          */
+   /* O_NOCTTY - No terminal will control the process   */
+   /* O_NDELAY -Non Blocking Mode,Does not care about-  */
+   /* -the status of DCD line,Open() returns immediatly */
+
+	if(fd == -1)						/* Error Checking */
+  	   printf("\n  Error! in Opening ttyACM0  ");
+	else
+  	   printf("\n  ttyUSB0 Opened Successfully ");
+	struct termios SerialPortSettings;	/* Create the structure                          */
+
+	tcgetattr(fd, &SerialPortSettings);	/* Get the current attributes of the Serial port */
+
+	cfsetispeed(&SerialPortSettings,B115200); /* Set Read  Speed as 9600                       */
+	cfsetospeed(&SerialPortSettings,B115200); /* Set Write Speed as 9600                       */
+
+	SerialPortSettings.c_cflag &= ~PARENB;   /* Disables the Parity Enable bit(PARENB),So No Parity   */
+	SerialPortSettings.c_cflag &= ~CSTOPB;   /* CSTOPB = 2 Stop bits,here it is cleared so 1 Stop bit */
+	SerialPortSettings.c_cflag &= ~CSIZE;	 /* Clears the mask for setting the data size             */
+	SerialPortSettings.c_cflag |=  CS8;      /* Set the data bits = 8                                 */
+	SerialPortSettings.c_cflag &= ~CRTSCTS;       /* No Hardware flow Control                         */
+	SerialPortSettings.c_cflag |= CREAD | CLOCAL; /* Enable receiver,Ignore Modem Control lines       */
+	SerialPortSettings.c_iflag &= ~(IXON | IXOFF | IXANY);          /* Disable XON/XOFF flow control both i/p and o/p */
+	SerialPortSettings.c_iflag &= ~(ICANON | ECHO | ECHOE | ISIG);  /* Non Cannonical mode                            */
+	SerialPortSettings.c_oflag &= ~OPOST;/*No Output Processing*/
+
+	if((tcsetattr(fd,TCSANOW,&SerialPortSettings)) != 0) /* Set the attributes to the termios structure*/
+	    printf("\n  ERROR ! in Setting attributes");
+	else
+        printf("\n  BaudRate = B115200 \n  StopBits = 1 \n  Parity   = none");
+
+	scale = 1;
+    roi.x = (int) get->roi[ROI_1].x * scale;
+    roi.y = (int) get->roi[ROI_1].y * scale;
+    roi.width = (int) get->roi[ROI_1].width * scale;
+    roi.height = (int) get->roi[ROI_1].height * scale;
+
+    int pass=0, fail=0;
+    ifstream myfile;
+    myfile.open("/home/ubilinux/.pass");
+    myfile >> pass;
+    myfile.close();
+
+    ifstream f_file;
+    f_file.open("/home/ubilinux/.fail");
+    f_file >> fail;
+    f_file.close();
+
+	get->no_of_fail =fail;
+	get->no_of_pass = pass;
+
+    std::cout<<"entered initializing the process"<<std::endl;
+    // TODO: provide a valid path for Template image w.r.t the Ubilinux platform
+    update_path = path + "template.png";
+    cout <<"File path   : "<<update_path<<endl;
+    template_image = cv::imread(update_path, CV_LOAD_IMAGE_COLOR);
+    update_path = path + "mask.png";
+    mask_image = cv::imread(update_path, CV_LOAD_IMAGE_COLOR);
+    //cv::imshow("mask", mask_image);
+    //cv::waitKey(100);
+
+    if ( not mask_image.empty())
+     {
+	    cv::inRange(mask_image, cv::Scalar(0, 0, 254), cv::Scalar(0, 0, 255), mask_image);
+        cv::bitwise_not(mask_image,mask_image);
+	    //  cv::resize(mask_image,mask_image,cv::Size (1280,960));
+	    cv::resize(mask_image,mask_image,cv::Size (template_image.cols,template_image.rows));
+	    cv::cvtColor(mask_image, mask_image,CV_GRAY2RGB);
+	    cv::resize(mask_image, mask_image, cv::Size(), scale, scale);
+     }
+    if ( not template_image.empty())
+     {
+       cv::resize(template_image, template_image, cv::Size(), scale, scale);
+       pat_mat.initialize_engine(template_image, get);
+       cv::Rect myROI(get->roi[0].x * scale, get->roi[0].y * scale, get->roi[0].width * scale, get->roi[0].height * scale);
+
+       if ( myROI.x + myROI.width > template_image.cols )
+        {
+    	   myROI.x =0;
+           myROI.width = template_image.cols;
+        }
+
+       if ( myROI.y + myROI.height > template_image.rows )
+   	    {
+    	   myROI.y =0;
+           myROI.height = template_image.rows;
+   	    }
+
+       cv::Mat croppedImage = template_image(myROI);
+       cv::resize(croppedImage, temp_resize, cv::Size(200,150), 0, 0);
+       cv::line(temp_resize,cv::Point(1,1),cv::Point(199,1),cv::Scalar(0,138,236),3,8);
+       cv::line(temp_resize,cv::Point(199,1),cv::Point(199,149),cv::Scalar(0,138,236),3,8);
+       cv::line(temp_resize,cv::Point(1,149),cv::Point(199,149),cv::Scalar(0,138,236),3,8);
+       cv::line(temp_resize,cv::Point(1,1),cv::Point(1,149),cv::Scalar(0,138,236),3,8);
+       cout<<"Initialize done"<<endl;
+    }
+
+/*********************    DO NOT MODIFY THE BELOW CONTENTS    *************************************/
+#ifdef ENABLE_MODBUS
+  /* Initializing MODBUS communication */
+  mb.modbus_set_slave_id(1);                  // set slave id
+  mb.modbus_connect();                        // connect with the server
+#endif
+
+#ifdef ENABLE_CUSTOM_TCP
+  for(int i=0; i<3; i++) {
+    if(custom_tcp.start_server()) {   // trying to start the server
+      break;
+    }
+    usleep(5000000);
+  }// try for 3 counts
+#endif
+/**************************************************************************************************/
+  //reinit_image_processing(get);
+
+  return 0;
+}
+
+
+int reinit_image_processing(struct nuera::app_configs *get)
+  {
+	APRINT("reinit");
+    // add all the required re-initializing sequences below
+    roi.x = (int) get->roi[ROI_1].x * scale;
+    roi.y = (int) get->roi[ROI_1].y * scale;
+    roi.width = (int) get->roi[ROI_1].width * scale;
+    roi.height = (int) get->roi[ROI_1].height * scale;
+
+/*  if(get->output2_active_state == HIGH_on_Successful_Matching || get->output1_active_state == HIGH_on_Matching_Failure)
+    Set_GPO_1_LOW();
+  else
+    Set_GPO_1_HIGH();
+
+  if(get->output2_active_state == HIGH_on_Alignment_Failure)
+    Set_GPO_2_LOW();
+  else
+    Set_GPO_2_HIGH();*/
+
+<<<<<<< HEAD
+  update_path = path + "template.png";
+  cout <<"File path   : "<<update_path<<endl;
+  template_image = cv::imread(update_path, CV_LOAD_IMAGE_COLOR);
+  update_path = path + "mask.png";
+  mask_image = cv::imread(update_path, CV_LOAD_IMAGE_COLOR);
+=======
+    update_path = path + "template.png";
+    cout <<"File path   : "<<update_path<<endl;
+    template_image = cv::imread(update_path, CV_LOAD_IMAGE_COLOR);
+    update_path = path + "mask.png";
+    mask_image = cv::imread(update_path, CV_LOAD_IMAGE_COLOR);
+>>>>>>> 878e9d1406c178fc8d32ab3be162941f76356869
+
+    //cv::imshow("mask1", mask_image);
+    //cv::waitKey(0);
+
+  if ( not mask_image.empty())
+  {
+  cv::inRange(mask_image, cv::Scalar(0, 0, 254), cv::Scalar(0, 0, 255), mask_image);
+  cv::bitwise_not(mask_image,mask_image);
+//  cv::resize(mask_image,mask_image,cv::Size (1280,960));
+  cv::cvtColor(mask_image, mask_image,CV_GRAY2RGB);
+  cv::resize(mask_image,mask_image,cv::Size (template_image.cols,template_image.rows));
+  cv::resize(mask_image, mask_image, cv::Size(), scale, scale);
+  }
+  if(not template_image.empty()) {
+    cv::resize(template_image, template_image, cv::Size(), scale, scale);
+    pat_mat.initialize_engine(template_image, get);
+    cv::Rect myROI(get->roi[0].x * scale, get->roi[0].y * scale, get->roi[0].width * scale, get->roi[0].height * scale);
+    if ( myROI.x + myROI.width > template_image.cols )
+   	 {
+    	myROI.x =0;
+        myROI.width = template_image.cols;
+   	 }
+
+    if ( myROI.y + myROI.height > template_image.rows )
+   	 {
+    	myROI.y =0;
+        myROI.height = template_image.rows;
+   	 }
+
+     cout<<"x :"<< myROI.x<<endl;
+     cout<<"y :"<< myROI.y<<endl;
+     cout<<"width :"<< myROI.width<<endl;
+     cout<<"height :"<< myROI.height<<endl;
+
+     cv::Mat croppedImage = template_image(myROI);
+     cv::resize(croppedImage, temp_resize, cv::Size(200,150), 0, 0);
+     cv::line(temp_resize,cv::Point(1,1),cv::Point(199,1),cv::Scalar(0,138,236),3,8);
+     cv::line(temp_resize,cv::Point(199,1),cv::Point(199,149),cv::Scalar(0,138,236),3,8);
+     cv::line(temp_resize,cv::Point(1,149),cv::Point(199,149),cv::Scalar(0,138,236),3,8);
+     cv::line(temp_resize,cv::Point(1,1),cv::Point(1,149),cv::Scalar(0,138,236),3,8);
+   }
+  return 0;
+}
+<<<<<<< HEAD
+
+
+int inc=0;
+cv::Mat process_image(cv::Mat &input_image, struct nuera::app_configs *get, string &result)
+     {
+	        bool isFailed[3] = {true, true,true};
+	        std::string result_string= "FAIL";
+            //if(get->update_template)
+            // {
+            //	 get->update_template = false;
+            //	}
+
+	        inc++;
+            std::string load_path = "/home/saravana/Downloads/itc/";///home/saravana/ITC/fail/machine/F3/MV-CA023-10GC+02F10962848/";
+            std::string path1 = load_path + to_string(inc) + ".jpeg";
+            ///home/saravana/ITC/phase2/ITC Good Cigrattes/GF Indie Mint
+            ///home/saravana/ITC/fail/machine/3/MV-CA023-10GC+02F10962848
+
+            ////std::string path1 = "/home/saravana/ITC/test/1/" + to_string(inc) + ".jpg";
+	        std::cout<<path1<<std::endl;
+
+	        if (inc >= 196)
+		        inc=1;
+            ////home/saravana/ITC/test
+            /////home/saravana/Downloads/cigrate/cigrate/
+            //input_image = imread(path1,1);
+          	auto t1 = std::chrono::high_resolution_clock::now();
+        	output_image = input_image.clone();
+
+	        if(get->img_display == 0)
+	         {
+		       output_image = input_image.clone();
+		       return output_image;
+	          }
+
+           //cv::Mat mask = cv::Mat::zeros(input_image.rows, input_image.cols, input_image.type()); // all 0
+           //cv::Rect crop_region(get->roi[0].x,800,2000,948);
+           cv::Rect crop_region(get->roi[0].x,get->roi[0].y,get->roi[0].width,get->roi[0].height);
+           //cv::rectangle(mask, crop_region,cv::Scalar(255, 255, 255), -1, 8, 0);
+           //imshow ("Mask1", mask);
+
+           cv::Rect crop_region1(get->roi[1].x,get->roi[1].y,get->roi[1].width,get->roi[1].height);
+           Mat input1 = input_image(crop_region1);
+           Mat gray2;
+           cvtColor(input1, gray2, CV_BGR2GRAY);
+           threshold(gray2, gray2, 40, 255, THRESH_BINARY);
+           vector<vector<Point> > contours;
+           vector<Vec4i> hierarchy;
+           findContours( gray2, contours, hierarchy, RETR_TREE, CHAIN_APPROX_SIMPLE );
+           Mat drawing = Mat::zeros( gray2.size(), CV_8UC3 );
+           for( size_t i = 0; i< contours.size(); i++ )
+             {
+     	       int area = contourArea(contours[i]);
+     	       if( area > (0.1 *  (gray2.rows * gray2.cols)))
+ 	             {
+    		       RotatedRect minRect = minAreaRect( contours[i] );;
+                   drawContours( drawing, contours, (int)i, color, 2, LINE_8, hierarchy, 0 );
+                   Point2f rect_points[4];
+                   minRect.points( rect_points );
+                   int width;
+                   int width_angle;
+                   if(minRect.size.width < minRect.size.height)
+                    {
+        	          width_angle = minRect.angle+180;
+                      printf("Angle along longer side: %7.2f\n", minRect.angle+180);
+                    }else{
+            	      width_angle = minRect.angle+90;
+                      printf("Angle along longer side: %7.2f\n", minRect.angle+90);
+                   }
+
+                   std::cout<<"rectangle Angle  :"<<minRect.angle<<std::endl;
+                   if(minRect.angle >= 0)
+                    {
+                     width = minRect.size.width;
+                    }
+                   else
+                   {
+         	         width = minRect.size.height;
+                   }
+
+                  std::cout<<"Width  :"<<width<<std::endl;
+                  Scalar width_color = Scalar (0,0,255);
+                  //if ((abs (get->width_ref - width) <= get->width_var) && (width_angle > 170 || width_angle < 10))
+
+                 if((abs (get->width_ref - width) <= get->width_var))
+                  {
+             	     isFailed[0] = false;
+                 	 width_color = Scalar (0,255,0);
+                  }
+
+                get->width_result = width;
+                for ( int j = 0; j < 4; j++ )
+                  {
+                      line( input1, rect_points[j], rect_points[(j+1)%4], width_color,3 );
+                  }
+               putText(input1, "Width :" + to_string(width), Point (0,50), 1, 3, width_color, 2, 8);
+ 		      }
+           }
+
+            //imshow( "Width Measure", drawing );
+            Mat input;
+            input=input_image(crop_region);
+
+            //input_image.copyTo(input, mask);
+            //imshow ("Mask", input);
+            cvtColor(input, tmp_gray, CV_BGR2GRAY);
+            Mat element = getStructuringElement(MORPH_ELLIPSE, Size(3,3), Point(-1, -1));
+            Mat element1 = getStructuringElement(MORPH_ELLIPSE, Size(6,3), Point(-1, -1));
+            Mat sobelxy;
+            //Sobel( InputArray src, OutputArray dst, int ddepth, int dx, int dy, int ksize = 3,
+            //        double scale = 1, double delta = 0,
+            //                             int borderType = BORDER_DEFAULT );
+
+           GaussianBlur(tmp_gray, tmp_gray, Size(3,3), 1, 1, BORDER_REPLICATE);
+           Sobel(tmp_gray, sobelxy, 0, 0, 1, get->post_reduction, get->noise_reduction, 0, BORDER_REPLICATE);
+
+      if (get->algo == 2)
+        {
+            Mat thres;
+            int  wander_pos;
+            threshold(tmp_gray, tmp_gray, get->threshold_value, 255, get->threshold_type);
+            erode(tmp_gray, tmp_gray, element, Point(-1, -1), 2, BORDER_CONSTANT);
+            //dilate(tmp_gray, tmp_gray, element1, Point(-1, -1), 2, BORDER_CONSTANT);
+
+            if(get->img_display == 1)
+             {
+	             output_image = tmp_gray.clone();
+	             return output_image;
+             }
+
+       	     vector<vector<Point> > contours2;
+   	         vector<vector<Point> > contour_line;
+     	     vector<Vec4i> hierarchy2;
+             //imshow ("find", tmp_gray);
+             //waitKey(get->output2_active_time);
+ 	         Rect boundRect;
+             findContours( tmp_gray, contours2, hierarchy2, CV_RETR_EXTERNAL, CHAIN_APPROX_SIMPLE, Point (-1,-1) );
+             Mat drawing2 = Mat::zeros( tmp_gray.size(), CV_8UC1);
+             Mat drawing3 = Mat::zeros( tmp_gray.size(), CV_8UC1);
+ 	         Mat drawing4 = Mat::zeros( tmp_gray.size(), CV_8UC1);
+
+      	  for( size_t i = 0; i< contours2.size(); i++ )
+  	        {
+ 		      int area = contourArea(contours2[i]);
+ 	   	      if( area > 500 )
+ 	   	       {
+    	         drawContours( drawing2, contours2, (int)i, Scalar(255,255,255), 2, LINE_8, hierarchy, 0 );
+                 //drawContours( input, contours2, (int)i, color, 2, LINE_8, hierarchy, 0 );
+ 	             vector<Point>hull;
+ 	             vector<vector<Point>> tmp;
+ 	             vector<Point> tmp1;
+ 	             vector<Vec4i> lines;
+ 	             vector <Point> edges;
+
+                //std::string path_ref = load_path + "fail/" + to_string(inc) + ".jpg";
+                //imwrite(path_ref, drawing2);
+                //imshow ("hough in", drawing2);
+
+ 	            for (int col=0;col<drawing2.cols;col++)
+ 	   	          {
+                    //uchar data = drawing2.ptr(col);
+ 	  	           for (int row=drawing2.rows-1 ;row >= 0;row--)
+ 	   	             {
+ 	                   if(int(drawing2.at<uchar>(row,col)) != 0)//do what you want;
+ 	   	                 {
+ 	                       edges.push_back(Point(col, row));
+ 	    	               //cout<< "edge Point is :"<<Point(col,row)<<endl;
+ 	                       circle(drawing3, Point(col,row), 2, Scalar(255, 255, 255), 1);
+ 	                       break;
+ 	  	                 }
+ 	                   }
+ 	                 }
+
+ 	              if(get->img_display == 2)
+	               {
+	 	             output_image = drawing3.clone();
+		             return output_image;
+		           }
+
+               //dilate(drawing3, drawing3, element, Point(-1, -1), 1, BORDER_CONSTANT);
+ 	           vector<vector<Point> > removed_small;
+ 	           vector<Vec4i> hierarchy_removed_small;
+ 	           //imshow ("find", tmp_gray);
+ 	           Rect boundRect;
+    	       vector< pair<pair<int, int>,int> > result_max, result_min;
+ 	           findContours( drawing3, removed_small, hierarchy_removed_small, CV_RETR_EXTERNAL, CHAIN_APPROX_SIMPLE, Point (-1,-1) );
+ 	           Mat drawing5 = Mat::zeros( drawing3.size(), CV_8UC1);
+ 	           for( size_t i = 0; i< removed_small.size(); i++ )
+ 	             {
+  	               int area = contourArea(removed_small[i]);
+ 		           if( area > get->match_percentage )
+ 		            {
+ 	    	          drawContours( drawing4, removed_small, (int)i, Scalar(255,255,255), 2, LINE_8, hierarchy_removed_small, 0 );
+ 	                }
+		          }
+
+        	   if(get->img_display == 3)
+ 	  	        {
+ 	  	          output_image = drawing3.clone();
+ 	 	          return output_image;
+ 	  	        }
+
+    	     if(get->img_display == 4)
+ 	 	      {
+ 		         output_image = drawing4.clone();
+ 	             return output_image;
+ 	           }
+
+        	   //imshow ("drawing3", drawing3);
+               //imshow ("drawing34", drawing4);
+               //waitKey(0);
+
+      	   vector<vector<Point> > final_res;
+ 	       vector<Vec4i> hierarchy_final_res;
+   	       //imshow ("find", tmp_gray);
+
+     	   int angle = 45;
+ 	       int wander_pos = input.rows;
+ 	       RotatedRect minRect_res;
+ 	       findContours( drawing4, final_res, hierarchy_final_res, CV_RETR_EXTERNAL, CHAIN_APPROX_SIMPLE, Point (-1,-1) );
+ 	       Mat final_img = Mat::zeros( drawing4.size(), CV_8UC1);
+  	      for( size_t i = 0; i< final_res.size(); i++ )
+ 	        {
+  	 	    	//int area = contourArea(final_res[i]);
+ 	    	    minRect_res = minAreaRect( final_res[i] );
+    	        Point2f rect_points_res[4];
+ 	    	    minRect_res.points( rect_points_res );
+			    int width=minRect_res.size.width;
+
+ 			    if(minRect_res.size.width < minRect_res.size.height)
+			     {
+			        minRect_res.angle = minRect_res.angle - 90;
+			     }
+
+   		       if(minRect_res.angle >= - 90)
+			    {
+			        width = minRect_res.size.width;
+			     }else
+			    {
+				    width = minRect_res.size.height;
+			     }
+
+  			  if(minRect_res.angle <-90)
+			        minRect_res.angle = minRect_res.angle + 180;
+
+    	      if(width > get->min_length && minRect_res.center.y < (input.rows -get->max_number_of_particles))
+ 	    	    {
+ 	    	 	  for(int j = 0; j < 4; j++ )
+ 	    	 	     {
+ 	    	 	        line( input, rect_points_res[j], rect_points_res[(j+1)%4], Scalar(0,255,255),3 );
+ 	    	 	     }
+
+                   // angle = minRect_res.angle;
+                   // wander_pos = minRect_res.center.y ;
+                   // result_max.push_back(make_pair(make_pair(minRect_res.angle, minRect_res.center.y), width));
+
+         	    cv::Vec4f line_para;
+                cv::fitLine(final_res[i], line_para, cv::DIST_WELSCH, 0, 1, 1);
+   	            std::cout << "line_para = " << line_para << std::endl;
+
+   	            //Obtain the point and slope of point skew
+			    cv::Point point0;
+			    point0.x = line_para[2];
+			    point0.y = line_para[3];
+			    double k = line_para[1] / line_para[0];
+
+			    //Calculate end of line(y = k(x - x0) + y0)
+			    cv::Point point1, point2;
+			    point1.x = 0;
+			    point1.y = k * (0 - point0.x) + point0.y;
+			    point2.x = input.cols;
+  		        point2.y = k * (input.cols - point0.x) + point0.y;
+
+               //cv::line(input, point1, point2, cv::Scalar(255, 255, 0), 2, 8, 0);
+               //#find angle in degrees
+ 	      	   angle = int(atan(line_para[1] / line_para[0]) * 180 / 3.14);
+               //cout<<"Points  :"<<point1<<endl;
+               //cout<<"Points  :"<<point2<<endl;
+
+ 	 	       result_max.push_back(make_pair(make_pair(int(point1.x), int(point1.y)), abs(angle)));
+ 	 	       result_min.push_back(make_pair(make_pair(int(point2.x), int(point2.y)), abs(angle)));
+
+               //cout<<"Angle   :"<<angle<<endl;
+               //cv::imshow("image", input);
+               //cv::imshow("draw4", drawing4);
+               //cv::waitKey(0);
+ 	        }
+   	   }
+
+                 sort(result_max.begin(), result_max.end(), sortbysec);
+ 	    	 	 sort(result_min.begin(), result_min.end(), sortbysec);
+
+ 	    	 	 int sort_size = result_max.size()-1;
+                 //cout<<"sizee   :"<<sort_size<<endl;
+ 	    	 	 if (sort_size >= 0)
+ 	         	   {
+                      //angle = result_max[0].first.first;
+                      //wander_pos = result_max[0].first.second ;
+ 	    	 	      angle = result_max[sort_size].second;
+                      //cout<<"pair value  :"<<result_max[sort_size].first.first<<endl;
+                      //cout<<"pair value  :"<<result_max[sort_size].first.second<<endl;
+                      //cout<<"pair value  :"<<result_min[sort_size].first.first<<endl;
+                      //cout<<"pair value  :"<<result_min[sort_size].first.second<<endl;
+ 	    	 	      wander_pos = (result_max[sort_size].first.second + result_min[sort_size].first.second) / 2;
+ 	    	 	 	  Point p1 = Point (int(result_max[sort_size].first.first), int(result_max[sort_size].first.second));
+ 	 	    	 	  Point p2 = Point (int(result_min[sort_size].first.first), int(result_min[sort_size].first.second));
+ 	    	 	      cv::line(input, p1, p2, cv::Scalar(0, 255, 255), 2, 8, 0);
+ 	    	 	  }
+ 	    	 	     //imshow("test",input);
+                     //waitKey(get->output2_active_time);
+=======
+
+  int inc=0;
+  cv::Mat process_image(cv::Mat &input_image, struct nuera::app_configs *get, string &result)
+       {
+	     bool isFailed[3] = {true, true,true};
+	     result = "Passed";
+	     std::string result_string= "FAIL";
+
+   	     //if (get->update_template)
+         // {
+         //	 get->update_template = false;
+         //  }
+
+         inc++;
+         std::string load_path = "/home/baluns/Pictures/itc_hosur/strick/";//"/home/saravana/Downloads/itc/";///home/saravana/ITC/fail/machine/F3/MV-CA023-10GC+02F10962848/";
+         std::string path1 = load_path + to_string(get->min_length) + ".jpeg";
+
+         //  /home/saravana/ITC/phase2/ITC Good Cigrattes/GF Indie Mint
+         //  /home/saravana/ITC/fail/machine/3/MV-CA023-10GC+02F10962848
+         //	//std::string path1 = "/home/saravana/ITC/test/1/" + to_string(inc) + ".jpg";
+
+         std::cout<<path1<<std::endl;
+  	     if (inc >= 196)
+		    inc=1;
+
+	    //input_image = imread(path1,1);
+	    auto t1 = std::chrono::high_resolution_clock::now();
+	    output_image = input_image.clone();
+	    if (get->img_display == 0)
+	     {
+		   output_image = input_image.clone();
+		   return output_image;
+	     }
+
+        cv::Rect crop_region1(get->roi[0].x,get->roi[0].y,get->roi[0].width,get->roi[0].height);//roi-0
+        cv::Rect crop_region2(get->roi[1].x,get->roi[1].y,get->roi[1].width,get->roi[1].height);//roi-1
+
+        Mat crop_input1 = input_image(crop_region1); //Width
+        Mat gray1, gray2;
+
+        cvtColor(crop_input1, gray1, CV_BGR2GRAY);
+        if (get->img_display == 1)
+         {
+           output_image = crop_input1.clone();
+           return output_image;
+         }// width_input
+
+        threshold(gray1, gray1, get->width_threshold_variation, 255, THRESH_BINARY);// 40 --- width
+        if (get->img_display == 2)
+         {
+            output_image = gray1.clone();
+        	return output_image;
+         }// width_threshold
+
+        vector<vector<Point> > contours;
+        vector<Vec4i> hierarchy;
+        findContours( gray1, contours, hierarchy, RETR_TREE, CHAIN_APPROX_SIMPLE );
+        Mat drawing = Mat::zeros( gray1.size(), CV_8UC3 );
+        for( size_t i = 0; i< contours.size(); i++ )
+         {
+     	   int area = contourArea(contours[i]);
+     	   if ( area > (0.1 *  (gray1.rows * gray1.cols))) //&&(>0.95)
+ 		    {
+    		  RotatedRect minRect = minAreaRect( contours[i] );;
+              drawContours( drawing, contours, (int)i, color, 2, LINE_8, hierarchy, 0 );
+              Point2f rect_points[4];
+              minRect.points( rect_points );
+              int width, width_angle;
+              if ( minRect.size.width < minRect.size.height )
+               {
+        	    width_angle = minRect.angle+180;
+                printf("Angle along longer side: %7.2f\n", minRect.angle+180);
+              }else{
+                width_angle = minRect.angle+90;
+                printf("Angle along longer side: %7.2f\n", minRect.angle+90);
+              }
+             std::cout<<"rectangle Angle  :"<<minRect.angle<<std::endl;
+
+             if (minRect.angle >= 0)
+              {
+                width = minRect.size.width;
+              } else
+              {
+         	    width = minRect.size.height;
+             }
+            std::cout<<"Width  :"<<width<<std::endl;
+            Scalar width_color = Scalar (0,0,255);
+            cout<<"Width reference  :"<<get->width_ref<<endl;
+            cout<<"difference in width :"<< get->width_ref - width<<endl;
+
+            if (abs (get->width_ref - width) <= get->width_var )
+             {
+               isFailed[0] = false;
+               width_color = Scalar (0,255,0);
+               cout<<"------------------Width failed "<<endl;
+             }
+
+            get->width_result = width;
+            for ( int j = 0; j < 4; j++ )
+             {
+               line( crop_input1, rect_points[j], rect_points[(j+1)%4], width_color,3 );
+              }
+            putText(crop_input1, "Width :" + to_string(width), Point (0,50), 1, 3, width_color, 2, 8);
+ 		  }
+     	   cout<<"contours  "<<contours.size()<<endl;
+        }
+
+        Mat input = input_image(crop_region2); //Wander and angle
+
+      if (get->img_display == 3)
+       {
+         output_image = input.clone();
+         return output_image;
+       }//wander_Input
+
+      cvtColor(input, tmp_gray1, CV_BGR2GRAY);
+      Mat element = getStructuringElement( MORPH_ELLIPSE, Size(3,3), Point(-1, -1));
+      Mat sobelxy1;
+      GaussianBlur(tmp_gray1, tmp_gray1, Size(3,3), 1, 1, BORDER_REPLICATE);
+      Sobel(tmp_gray1, sobelxy1, 0, 0, 1, get->wander_post_reduction ,get->wander_noise_reduction, 0, BORDER_REPLICATE);
+
+
+ if (get->algo == 2) //3rd algorithm
+  {
+      Mat thres;
+      int  wander_pos;
+      threshold(tmp_gray1, tmp_gray1, get->threshold_value, 255, get->threshold_type);
+      erode(tmp_gray1, tmp_gray1, element, Point(-1, -1), 2, BORDER_CONSTANT);
+      if (get->img_display == 4)
+       {
+	     output_image = tmp_gray1.clone();
+	     return output_image;
+        } //Wander_Threshold
+
+ 	  vector<vector<Point> > contours2;
+ 	  vector<vector<Point> > contour_line;
+ 	  vector<Vec4i> hierarchy2;
+ 	  Rect boundRect;
+ 	  findContours( tmp_gray1, contours2, hierarchy2, CV_RETR_EXTERNAL, CHAIN_APPROX_SIMPLE, Point (-1,-1) );
+ 	  Mat drawing2 = Mat::zeros( tmp_gray1.size(), CV_8UC1);
+ 	  Mat drawing3 = Mat::zeros( tmp_gray1.size(), CV_8UC1);
+ 	  Mat drawing4 = Mat::zeros( tmp_gray1.size(), CV_8UC1);
+ 	  for( size_t i = 0; i< contours2.size(); i++ )
+ 	   {
+ 	  	 int area = contourArea(contours2[i]);
+ 	   	 if ( area > get->max_area )// 500
+ 	      {
+ 	    	drawContours( drawing2, contours2, (int)i, Scalar(255,255,255), 2, LINE_8, hierarchy, 0 );
+            //drawContours( input, contours2, (int)i, color, 2, LINE_8, hierarchy, 0 );
+
+ 	    	vector<Point>hull;
+ 	    	vector<vector<Point>> tmp;
+ 	    	vector<Point> tmp1;
+ 	    	vector<Vec4i> lines;
+ 	    	vector <Point> edges;
+
+ 	    	//std::string path_ref = load_path + "fail/" + to_string(inc) + ".jpg";
+            //imwrite(path_ref, drawing2);
+            //imshow ("hough in", drawing2);
+
+ 	    	for (int col = 0; col < drawing2.cols; col++)
+ 	    	 {
+               //uchar data = drawing2.ptr(col);
+ 	    	  for (int row =drawing2.rows-1 ;row >= 0; row--)
+ 	    	    {
+ 	    	          if ( int(drawing2.at<uchar>(row,col)) != 0)//do what you want;
+ 	    	            {
+ 	    	        	  edges.push_back(Point(col, row));
+ 	    	              // cout<< "edge Point is :"<<Point(col,row)<<endl;
+ 	    	              circle(drawing3, Point(col,row), 2, Scalar(255, 255, 255), 1);
+ 	    	              break;
+ 	    	            }
+ 	    	       }
+ 	    	   }
+
+ 	    	if (get->img_display == 5)
+		     {
+			   output_image = drawing2.clone();
+			   return output_image;
+		     }  //Wander_Area_Filter
+
+ 	    	 //dilate(drawing3, drawing3, element, Point(-1, -1), 1, BORDER_CONSTANT);
+ 	    	 vector<vector<Point> > removed_small;
+ 	    	 vector<Vec4i> hierarchy_removed_small;
+ 	    	 //imshow ("find", tmp_gray1);
+ 	    	 Rect boundRect;
+ 	    	 vector< pair<pair<int, int>,int> > result_max, result_min;
+  	 	     findContours( drawing3, removed_small, hierarchy_removed_small, CV_RETR_EXTERNAL, CHAIN_APPROX_SIMPLE, Point (-1,-1) );
+   	 	      Mat drawing5 = Mat::zeros( drawing3.size(), CV_8UC1);
+     	      for( size_t i = 0; i< removed_small.size(); i++ )
+ 	    	 	{
+ 	    	 	  int area = contourArea(removed_small[i]);
+ 	    	 	  if ( area > get->match_percentage )
+ 	    	 	   {
+ 	    	 	     drawContours( drawing4, removed_small, (int)i, Scalar(255,255,255), 2, LINE_8, hierarchy_removed_small, 0 );
+ 	    	 	    }
+ 	    	     }
+
+ 	    	    if (get->img_display == 6)
+ 	    	     {
+ 	    		   output_image = drawing3.clone();
+ 	    		   return output_image;
+ 	    	     } //Wander_match_percentage
+
+ 	    	    if (get->img_display == 7)
+ 	    	     {
+ 	    	 	   output_image = drawing4.clone();
+ 	    	 	   return output_image;
+ 	    	     }//Final_Output
+
+ 	    	     //imshow ("drawing3", drawing3);
+                 //imshow ("drawing34", drawing4);
+                 //waitKey(0);
+	    	     vector<vector<Point> > final_res;
+ 	    	     vector<Vec4i> hierarchy_final_res;
+ 	    	     //imshow ("find", tmp_gray);
+
+ 	    	     int angle;// = 45;
+ 	    	     int wander_pos = input.rows;
+ 	    	     RotatedRect minRect_res;
+ 	    	     findContours( drawing4, final_res, hierarchy_final_res, CV_RETR_EXTERNAL, CHAIN_APPROX_SIMPLE, Point (-1,-1) );
+ 	    	     Mat final_img = Mat::zeros( drawing4.size(), CV_8UC1);
+ 	    	     for( size_t i = 0; i< final_res.size(); i++ )
+ 	    	      {
+ 	    	    	 cout<<"Entering to the final_res process-------"<<endl;
+ 	    	         //int area = contourArea(final_res[i]);
+ 	    	 	     minRect_res = minAreaRect( final_res[i] );
+	 	    	     Point2f rect_points_res[4];
+ 	    	 	     minRect_res.points( rect_points_res );
+ 	    	 	     int width = minRect_res.size.width;
+ 	    	 	     if (minRect_res.size.width < minRect_res.size.height)
+ 	    	 	      {
+ 	    	 	         minRect_res.angle = minRect_res.angle - 90;
+ 	    	 	       }
+ 	    	 	     if (minRect_res.angle >= - 90)
+ 	    	 	       {
+ 	    	 	         width = minRect_res.size.width;
+ 	    	 	      } else
+ 	    	 	       {
+ 	    	 	         width = minRect_res.size.height;
+ 	    	 	       }
+				     if (minRect_res.angle <-90)
+					     minRect_res.angle = minRect_res.angle + 180;
+
+				      if ( width > get->min_length && minRect_res.center.y < (input.rows - get->bottom_line_cap))
+				       {
+				         for ( int j = 0; j < 4; j++ )
+					       {
+					         line( input, rect_points_res[j], rect_points_res[(j+1)%4], Scalar(0,255,255),3 );
+ 					       }
+
+				         //angle = minRect_res.angle;
+                         //wander_pos = minRect_res.center.y ;
+                         //result_max.push_back(make_pair(make_pair(minRect_res.angle, minRect_res.center.y), width));
+
+					     cv::Vec4f line_para;
+					     cv::fitLine(final_res[i], line_para, cv::DIST_WELSCH, 0, 1, 1);
+					     std::cout << "line_para = " << line_para << std::endl;
+
+					     //Obtain the point and slope of point skew
+				     	 cv::Point point0;
+				  	     point0.x = line_para[2];
+					     point0.y = line_para[3];
+
+					     double k = line_para[1] / line_para[0];
+
+					     //Calculate end of line(y = k(x - x0) + y0)
+					     cv::Point point1, point2;
+				  	     point1.x = 0;
+					     point1.y = k * (0 - point0.x) + point0.y;
+					     point2.x = input.cols;
+					     point2.y = k * (input.cols - point0.x) + point0.y;
+
+					    //cv::line(input, point1, point2, cv::Scalar(255, 255, 0), 2, 8, 0);
+					    //#find angle in degrees
+					    angle = int(atan(line_para[1] / line_para[0]) * 180 / 3.14);
+					    cout<<"Angle 1 :"<<angle<<endl;
+
+					    result_max.push_back(make_pair(make_pair(int(point1.x), int(point1.y)), abs(angle)));
+					    result_min.push_back(make_pair(make_pair(int(point2.x), int(point2.y)), abs(angle)));
+ 	    	           }
+				     }
+
+				   sort(result_max.begin(), result_max.end(), sortbysec);
+				   sort(result_min.begin(), result_min.end(), sortbysec);
+
+				   int sort_size = result_max.size()-1;
+ 	    	 	   cout<<"size   :"<<sort_size<<endl;
+ 	    	 	   if (sort_size >= 0)
+ 	    	 	    {
+ 	    	 		   cout<<"Entering if condition --------"<<endl;
+ 	    	 	       //angle = result_max[0].first.first;
+					   //wander_pos = result_max[0].first.second ;
+ 	    	 	       float angle = result_max[sort_size].second;
+					   cout<<"Angle  2 :"<<angle<<endl;
+					   //cout<<"pair value  :"<<result_max[sort_size].first.first<<endl;
+					   //cout<<"pair value  :"<<result_max[sort_size].first.second<<endl;
+					   //cout<<"pair value  :"<<result_min[sort_size].first.first<<endl;
+					   //cout<<"pair value  :"<<result_min[sort_size].first.second<<endl;
+
+ 	    	 	       wander_pos = (result_max[sort_size].first.second + result_min[sort_size].first.second) / 2;
+					   Point p1 = Point (int(result_max[sort_size].first.first), int(result_max[sort_size].first.second));
+					   Point p2 = Point (int(result_min[sort_size].first.first), int(result_min[sort_size].first.second));
+					   cv::line(input, p1, p2, cv::Scalar(0, 255, 255), 2, 8, 0);
+				   }
+				    //imshow("test",input1);
+					//waitKey(get->output2_active_time);
+>>>>>>> 878e9d1406c178fc8d32ab3be162941f76356869
+
+
+// 	    	HoughLinesP(drawing4, lines, 1, CV_PI/180, 10, 5, 0 );
+//	    	vector<Point> local_contour;
+// 	    		   for( size_t i = 0; i < lines.size(); i++ )
+// 	    		      {
+//
+// 	    		     Vec4i l = lines[i];
+//
+// 	    		     int distance = sqrt(pow((l[2] - l[0]), 2) + pow((l[3] - l[1]), 2));
+// 	    		     float angle = atan2(l[3] - l[1], l[2] - l[0]) * 180.0 / CV_PI;
+// 	    		     int center_y =  (l[3] + l[1]) / 2;
+// 	    		    // cout<<"center_Y =:" <<center_y<<endl;
+// 	    		    if(angle  < 45  && angle >= -45 && center_y < (input.rows -get->max_number_of_particles))
+// 	    		      {
+// 	    		        //  if((distance > max_length) && distance < 170)
+// 	    		    	  if((distance > get->min_length) && distance < 500)
+// 	    		          {
+//// 	    		    		 line(input, Point(l[0], l[1]), Point(l[2], l[3]), Scalar(255,0,255), 3, 8);//CV_AA
+// 	    		    		 local_contour.push_back(Point(l[0], l[1]));
+// 	    		    		 local_contour.push_back(Point(l[2], l[3]));
+// 	    		          }
+// 	    		      }
+//
+// 	    		 }
+// 	    		 contour_line.push_back(local_contour);
+
+
+// 	    		for (int i=0; i < hull.size();i++)
+// 	    			circle(input, hull[i], 3, Scalar(255, 255, 0), 2);
+
+// 	    		approxPolyDP( Mat(contours2[i]), tmp1 , 100, false );
+// 	    		drawContours( input, tmp1, 0, color, 2, LINE_8, hierarchy, 0 );
+
+// 	    	    boundRect = boundingRect(contours2[i]);
+////                rectangle(input,boundRect ,Scalar(0,255,255),3,8);
+//
+//                cv::Point ref1 = cv::Point(boundRect.x, (boundRect.y + boundRect.height));
+//                cv::Point ref2 = cv::Point((boundRect.x + boundRect.width) , (boundRect.y + boundRect.height));
+//
+// 	    		std::cout<<" Refe 1 :"<<ref1<<std::endl;
+// 	    		std::cout<<" Refe 2 :"<<ref2<<std::endl;
+// 	    		std::cout<<" Size 2 :"<<contour_line[0].size()<<std::endl;
+// 	    		vector< pair<pair<int, int>,int> > ref1_sort;
+// 	    		vector< pair<pair<int, int>,int> > ref2_sort;
+// 	    		vector<Point> compare = contour_line[0]; //contours2[i];
+//
+// 	    	    int ref_width =0, ref_angle = get->variation;
+// 	    	   float angle = 45;
+// 	    	    if (contour_line[0].size() > 1)
+// 	    	    {
+// 	    		for (int j=0; j<compare.size();j++)
+// 	    		{
+// 	    		int distance1 = sqrt(pow((ref1.x - compare[j].x ), 2) + pow((ref1.y  - compare[j].y ), 2));
+// 	    		int distance2 = sqrt(pow((ref2.x - compare[j].x ), 2) + pow((ref2.y  - compare[j].y ), 2));
+//
+//// 	    		std::cout <<"distance1  :"<<distance1<<std::endl;
+//// 	    		std::cout <<"distance2  :"<<distance2<<std::endl;
+//
+// 	    		ref1_sort.push_back(make_pair(make_pair(int(compare[j].x), int(compare[j].y)), distance1));
+// 	    		ref2_sort.push_back(make_pair(make_pair(int(compare[j].x), int(compare[j].y)), distance2));
+// 	    		}
+//
+// 	    		 sort(ref1_sort.begin(), ref1_sort.end(), sortbysec);
+// 	    		 sort(ref2_sort.begin(), ref2_sort.end(), sortbysec);
+//
+//         		 Point start = Point(ref1_sort[ref1_sort.size()-1].first.first,ref1_sort[ref1_sort.size()-1].first.second);
+// 	    		 Point end = Point(ref2_sort[ref2_sort.size()-1].first.first,ref2_sort[ref2_sort.size()-1].first.second);
+
+ 	   // 		 line( input, start , end, Scalar (255,255,0),8 );
+// 	    		wander_pos= (start.y + end.y )/2;
+//// 	    	line(image, (x+w//2, y), (x+w//2, y+h), (0, 0, 255), 2)
+// 	    		int line_center = (x+w//2, y+h//2)
+// 	    		int cen_rad = 2;
+//
+// 	    		circle(input, cen_rad, radius, (255, 255, 0), 2)
+//                angle = atan2(start.y - end.y ,start.x - end.x)* 180.0 / CV_PI;
+//
+//                  if(angle < 0)
+//             		{
+////                   angle += 2* CV_PI;
+//                	  angle = -(angle + 180);
+//             		}else{
+//             			angle = 180 - angle;
+//             		}
+
+//     float angle = atan2(ref1_sort[ref1_sort.size()-1].first.second - ref2_sort[ref2_sort.size()-1].first.second, ref1_sort[ref1_sort.size()-1].first.first -ref2_sort[ref2_sort.size()-1].first.first);
+//               float angle = atan2(ref1_sort[ref1_sort.size()-1].first.first - ref1_sort[ref1_sort.size()-1].first.second, ref2_sort[ref2_sort.size()-1].first.first -ref2_sort[ref2_sort.size()-1].first.second);
+
+
+ 	   // 		ref_width = (ref2_sort[ref2_sort.size()-1].first.first )/2+ (ref2_sort[ref2_sort.size()-1].first.second)/2;
+// 	    		  circle(input, start, 2, (255, 0, 0), 8);
+// 	    		  circle(input, end, 2, (255, 0, 0), 8);
+ 	//    	    }
+// 	    	   if(angle >= 0 && abs(angle) < get->variation)
+// 	    	     {
+//
+// 	    	        ref_angle = angle;
+// 	    	    }
+
+ 	 //   	          std::cout<<"Wander Width = "<<ref_width<<std::endl;
+
+<<<<<<< HEAD
+  	    	    Scalar angle_color = Scalar (0,0,255);
+ 	    	    Scalar wander_color = Scalar (0,0,255);
+ 	    	    if(abs(angle) < get->variation)
+ 	    	   	 {
+ 	    	   	  	  isFailed[1] = false;
+ 	    	   	   	  angle_color = Scalar(0,255,0);
+     	   	    }
+
+ 	    	    if(abs(wander_pos - get->wander_ref) < get->wander_var )
+ 	    	   	 {
+ 	    	   	     isFailed[2] = false ;
+ 	    	   	     wander_color = Scalar (0,255,0);
+ 	    	   	 }
+ 	    	   get->wander_result = wander_pos;
+
+
+               //putText(output_image,"Wander = "+to_string(wander_pos), Point(100,100), 1, 3, wander_color, 2, 8);
+ 	    	   //putText(output_image,"Angle = "+to_string(angle), Point(100,150), 1, 3, angle_color, 2, 8);//output_image
+    	       line(input, Point(0, wander_pos), Point(input.cols, wander_pos), wander_color,2, 8);//CV_AA
+    	       circle(input,Point(input.cols/2,wander_pos),10,Scalar(255,255,0),-1,8);
+    	       line(input, Point(0, get->wander_ref-get->wander_var), Point(input.cols, get->wander_ref-get->wander_var), Scalar(0,255,0),2, 8);//CV_AA
+ 	           line(input, Point(0, get->wander_ref+get->wander_var), Point(input.cols, get->wander_ref+get->wander_var), Scalar(0,255,0),2, 8);//CV_AA
+ 	           input.copyTo(output_image(crop_region));
+ 	           input1.copyTo(output_image(crop_region1));
+
+ 	           putText(output_image, "Angle: " + to_string(angle), Point (output_image.cols/2,50+output_image.rows/2), 1, 3, angle_color, 2, 8);
+ 	    	   //putText(output_image, "Angle1  : " + to_string(center_angle[0].x), Point (output_image.cols/2,100+output_image.rows/2), 1, 3, angle_color, 2, 8);
+ 	    	   putText(output_image, "Wander: " + to_string(wander_pos), Point (output_image.cols/2,output_image.rows/2), 1, 3, wander_color, 2, 8);
+ 	    	   //imshow ("result out", input);
+               //waitKey(0);
+ 	    	   break;
+ 	    	 }
+ 	 }
+   //imshow ("drawing", input);
+   //waitKey(100);
+  }
+ else if(get->algo == 1)
+       {
+          Mat dil;
+          // erode(sobelxy, sobelxy, element1, Point(-1, -1), 1);
+          dilate(sobelxy, dil, element, Point(-1, -1), 1, BORDER_CONSTANT);
+          //namedWindow( "dil_image", CV_WINDOW_NORMAL );
+          //resizeWindow("dil_image", 800, 900);
+          //imshow("dil_image",dil);
+
+          if(get->img_display == 1)
+           {
+	           output_image = sobelxy.clone();
+	           return output_image;
+             }
+
+           Mat thres;
+           Mat dilthr, dilthr1;
+           threshold( dil, dilthr, get->threshold_value, 255,get->threshold_type );//THRESH_BINARY THRESH_OTSU
+
+           //namedWindow( "thres_image", CV_WINDOW_NORMAL );
+           //resizeWindow("thres_image", 800, 900);
+           //imshow("thres_image",thres);
+
+           dilate(dilthr, dilthr1, element, Point(-1, -1), 1);
+
+           //erode(dilthr, dilthr, element1, Point(-1, -1), 2);
+           //Canny(dilthr, dilthr, 120, 255, 3, false);
+           //namedWindow( "dilthr_image", CV_WINDOW_NORMAL );
+           //resizeWindow("dilthr_image", 800, 900);
+           //imshow("dilthr_image",dilthr);
+
+           if(get->img_display == 2)
+            {
+	          output_image = dilthr1.clone();
+	          return output_image;
+            }
+
+           //Canny(dilthr1, dilthr1, 50, 200,7,true);
+           //imshow("hough",dilthr1 );
+
+            vector<Vec4i> lines;
+
+           //HoughLinesP( InputArray image, OutputArray lines, double rho, double theta, int threshold,
+           //                              double minLineLength = 0, double maxLineGap = 0 );
+           //larger theta fewer caculation for finding lines pi/180 = 180 deg search
+
+           HoughLinesP(dilthr1, lines, 1, CV_PI/180, get->output1_active_time, get->min_length, get->max_number_of_particles );
+
+           vector <int> max_length;
+           vector<Vec4i> result_line;
+           vector<double> result_angle;
+           //vector<Vec4i> lines;
+           for( size_t i = 0; i < lines.size(); i++ )
+             {
+               Vec4i l = lines[i];
+               int distance = sqrt(pow((l[2] - l[0]), 2) + pow((l[3] - l[1]), 2));
+               float angle = atan2(l[3] - l[1], l[2] - l[0]) * 180.0 / CV_PI;
+
+                if(angle  < 35  && angle >= -35)
+                  {
+                   //if((distance > max_length) && distance < 170)
+ 	                if((distance > (get->min_length)) && distance < get->match_percentage)
+                       {
+     	                 max_length.emplace_back(distance);
+     	                 result_line.emplace_back(l);
+     	                 result_angle.emplace_back((angle));
+                       }
+                     //cout << l[0] << "," << l[1] << "," << l[2] << "," << l[3] << endl;
+                     //line(src, Point(l[0], l[1]), Point(l[2], l[3]), Scalar(255,0,255), 3, 8);//CV_AA
+                    }
+                 }
+
+            float avg_angle_p=0;
+            float avg_angle_n=0;
+            float avg_angle=90;
+            int n=0,p=0;
+            vector <cv::Point> center, center_angle;
+
+            if(max_length.size() > 0)
+              {
+             for(int i=0; i< max_length.size();i++)
+               {
+	             center.push_back(Point(((result_line[i][2]+result_line[i][0])/2), ((result_line[i][1]+result_line[i][3])/2)));
+                 center_angle.push_back(Point (result_angle[i],((result_line[i][1]+result_line[i][3])/2)));
+                 line(input, Point(result_line[i][0], result_line[i][1]), Point(result_line[i][2], result_line[i][3]), Scalar(255,0,255),5, 8);//CV_AA
+                 putText(output_image, to_string(max_length[i]), Point((i+1)*100,50), 1, 3, Scalar(255,255,0), 2, 8);
+                 putText(output_image, to_string(result_angle[i]), Point(50,(100+(i+1)*100)), 1, 3, Scalar(255,255,0), 2, 8);
+                 std::cout<<"Angle "<<i<<":"<<result_angle[i]<<"  Length :"<<max_length[i]<<std::endl;
+
+                 if(result_angle[i] >= 0 && abs(result_angle[i]) < get->variation)
+                   {
+	                 avg_angle_p = avg_angle_p + result_angle[i];
+	                 p++;
+                   }
+                 else if (abs(result_angle[i]) < get->variation)
+                   {
+	                 avg_angle_n = avg_angle_n + result_angle[i];
+	                 n++;
+                  }
+               }
+
+               if(p>n)
+                {
+                   avg_angle = avg_angle_p/p;
+                 }else if (p<n)
+                 {
+	               avg_angle = avg_angle_n/n;
+                  } else
+                  {
+         	         int n_diff;
+	                 int p_diff;
+	                 n_diff = abs(int(avg_angle_n))- get->variation;
+	                 p_diff = abs(int(avg_angle_p))- get->variation;
+
+            	     if (p_diff <= n_diff)
+	                  {
+		                avg_angle = avg_angle_p/p;
+	                  }
+	                 else
+		                avg_angle = avg_angle_n/n;
+                   }
+
+               Scalar angle_color = Scalar(0,0,255);
+               if(abs(avg_angle) < get->variation)
+                {
+	              isFailed[1] = false;
+	              angle_color = Scalar(0,255,0);
+                }
+              //putText(output_image, "Angle  : " + to_string(center_angle[0].x), Point (output_image.cols/2,50+output_image.rows/2), 1, 3, angle_color, 2, 8);
+
+             if(get->method == 0)
+               {
+	             std::sort(center.begin(), center.end(), ysort_a);
+	             std::sort(center_angle.begin(), center_angle.end(), ysort_a);
+               }
+             else
+              {
+	            std::sort(center.begin(), center.end(), ysort_d);
+	            std::sort(center_angle.begin(), center_angle.end(), ysort_d);
+              }
+
+             Point wanderpoint = Point (0, (10+get->wander_ref+get->wander_var));
+             for(int i=0;i<= center_angle.size();i++)
+               {
+              if(abs(center_angle[i].x) < get->variation )
+                {
+     		      wanderpoint = center[i];
+     		      break;
+     	        }
+              }
+
+               //circle(input,wanderpoint,10,Scalar(255,255,0),-1,8);
+               Scalar wander_color= Scalar (0,0,255);
+               if(abs(wanderpoint.y - get->wander_ref) < get->wander_var )
+                {
+        	      isFailed[2] = false ;
+    	          wander_color = Scalar (0,255,0);
+                }
+
+                get->wander_result = wanderpoint.y;
+                line(input, Point(0, wanderpoint.y), Point(input.cols, wanderpoint.y), wander_color,2, 8);//CV_AA
+                circle(input,Point(input.cols/2,wanderpoint.y),10,Scalar(255,255,0),-1,8);
+
+                line(input, Point(0, get->wander_ref-get->wander_var), Point(input.cols, get->wander_ref-get->wander_var), Scalar(0,255,0),2, 8);//CV_AA
+                line(input, Point(0, get->wander_ref+get->wander_var), Point(input.cols, get->wander_ref+get->wander_var), Scalar(0,255,0),2, 8);//CV_AA
+
+                input.copyTo(output_image(crop_region));
+                input1.copyTo(output_image(crop_region1));
+                putText(output_image, "Angle: " + to_string(avg_angle), Point (output_image.cols/2,50+output_image.rows/2), 1, 3, angle_color, 2, 8);
+                //putText(output_image, "Angle1  : " + to_string(center_angle[0].x), Point (output_image.cols/2,100+output_image.rows/2), 1, 3, angle_color, 2, 8);
+                putText(output_image, "Wander: " + to_string(wanderpoint.y), Point (output_image.cols/2,output_image.rows/2), 1, 3, wander_color, 2, 8);
+               //putText(output_image, to_string(int(avg_angle)), Point(50,100), 1, 5, Scalar(0,255,0), 3, 8);
+          }
+    }
+      else if (get->algo  == 0)
+             {
+	             Mat dil;
+	             Mat thres;
+	             Mat dilthr;
+         	     threshold( sobelxy, dilthr, get->threshold_value, 255,get->threshold_type );//THRESH_BINARY THRESH_OTSU
+
+         	     int morph_size = 2;
+	             Mat element = getStructuringElement( MORPH_RECT, Size(1 * morph_size + 1,1 * morph_size + 1), Point(morph_size, morph_size));
+                 //dilate(dilthr, dilthr, element,Point(-1, -1), 2);
+
+                //namedWindow( "Features", CV_WINDOW_NORMAL );
+                //resizeWindow("Features", 800, 900);
+                //imshow("Features",dilthr);
+                //std::cout<<"Threshold done"<<std::endl;
+
+	            if(get->img_display == 1)
+	             {
+	   	           output_image = dilthr.clone();
+	   	           return output_image;
+	              }
+
+   	           vector<Vec4i> lines;
+	           vector<vector<Point> > contours1;
+	           vector<Vec4i> hierarchy1;
+ 	           vector <cv::Point> center_wander, distance_angle;
+        	   vector< pair<pair<int, int>,int> > center_distance;
+
+       	       findContours( dilthr, contours1, hierarchy1, CV_RETR_EXTERNAL, CHAIN_APPROX_SIMPLE, Point (-1,-1) );
+	           Mat drawing1 = Mat::zeros( dilthr.size(), CV_8UC3 );
+	           for( size_t i = 0; i< contours1.size(); i++ )
+	             {
+	    	        int area = contourArea(contours1[i]);
+	    	        RotatedRect minRect = minAreaRect( contours1[i] );;
+	    	        Point2f rect_points[4];
+	    	        minRect.points( rect_points );
+	                int width=minRect.size.width;
+
+	                if(minRect.size.width < minRect.size.height)
+	                 {
+	        	       minRect.angle = minRect.angle - 90;
+	                 }
+
+	               if(minRect.angle >= - 90)
+	                {
+	                  width = minRect.size.width;
+	                }
+	               else
+	                {
+	         	      width = minRect.size.height;
+	                }
+
+  	              if(minRect.angle <-90)
+	        	     minRect.angle = minRect.angle + 180;
+
+   		             //drawContours( input, contours1, (int)i, Scalar(0,0,255), 2, LINE_8, hierarchy1, 0 );
+	    	      if(area > 100 && width > get->min_length && abs(minRect.angle) < 25)
+			        {
+                       //drawContours( input, contours1, (int)i, color, 2, LINE_8, hierarchy1, 0 );
+	                   center_wander.push_back(minRect.center);
+	                   distance_angle.push_back(Point(int(minRect.angle),width));
+	                   center_distance.push_back(make_pair(make_pair(int(minRect.center.x), int(minRect.center.y)), width));
+
+ 	                  for(int j = 0; j < 4; j++ )
+	                    {
+	                      line( input, rect_points[j], rect_points[(j+1)%4], color,3 );
+	                    }
+
+ 	                  //cout<<"Angle  :"<<minRect.angle<<endl;
+	                  std::cout<<"W  :"<<width<<" H: "<<minRect.size.height<<" A:"<<minRect.angle<<std::endl;
+		          }
+	            }
+
+     	       Scalar angle_color = Scalar(0,0,255);
+	           Scalar wander_color= Scalar (0,0,255);
+               int result_angle = 45;
+               int result_wander = 800;
+ 	           if(center_wander.size() > 0)
+	             {
+ 	              if(get->method == 0)
+ 	                {
+ 	              	  std::sort(center_wander.begin(), center_wander.end(), ysort_a);
+ 	                 }
+ 	                else
+ 	                {
+ 	          	      std::sort(center_wander.begin(), center_wander.end(), ysort_d);
+ 	                }
+
+     		          std::sort(distance_angle.begin(), distance_angle.end(), ysort_d);
+	    	          //std::sort(center_distance.begin(), center_distance.end(), ysort_d);
+   		              sort(center_distance.begin(), center_distance.end(), sortbysec);
+		              result_angle = int(distance_angle[0].x);
+		              result_wander = center_wander[0].y;
+	                  circle(input,center_wander[0],10,Scalar(255,255,0),-1,8);
+	                  putText(input, "A:" + to_string(distance_angle[0].x), Point(center_distance[0].first.first, center_distance[0].first.second), 1, 3, Scalar(255,255,255), 2, 8);
+	                  circle(input,Point(center_distance[0].first.first, center_distance[0].first.second),5,Scalar(255,0,255),-1,8);
+	                  if(abs(distance_angle[0].x) < get->variation)
+	                   {
+	    	             isFailed[1] = false;
+	       	             angle_color = Scalar(0,255,0);
+	                    }
+
+     	             if(abs(center_wander[0].y - get->wander_ref) < get->wander_var )
+	                   {
+	         	         isFailed[2] = false ;
+	     	              wander_color = Scalar (0,255,0);
+	                    }
+
+  	                  get->wander_result = center_wander[0].y;
+
+       	           }
+
+	            line(input, Point(0, get->wander_ref-get->wander_var), Point(input.cols, get->wander_ref-get->wander_var), Scalar(0,255,0),2, 8);//CV_AA
+	            line(input, Point(0, get->wander_ref+get->wander_var), Point(input.cols, get->wander_ref+get->wander_var), Scalar(0,255,0),2, 8);//CV_AA
+                cout<<"Result image "<<endl;
+  	            input.copyTo(output_image(crop_region));
+	            input1.copyTo(output_image(crop_region1));
+	            putText(output_image, "Angle: " + to_string(result_angle), Point (output_image.cols/2,50+output_image.rows/2), 1, 3, angle_color, 2, 8);
+	            //putText(output_image, "Angle1  : " + to_string(center_angle[0].x), Point (output_image.cols/2,100+output_image.rows/2), 1, 3, angle_color, 2, 8);
+	            putText(output_image, "Wander: " + to_string(result_wander), Point (output_image.cols/2,output_image.rows/2), 1, 3, wander_color, 2, 8);
+       }
+
+
+//auto t2 = high_resolution_clock::now();
+///* Getting number of milliseconds as an integer. */
+//auto ms_int = duration_cast<milliseconds>(t2 - t1);
+//std::cout << ms_int.count() << "ms\n";
+//namedWindow( "line_image", CV_WINDOW_NORMAL );
+//resizeWindow("line_image", 800, 900);
+//imshow("line_image",output_image);
+//waitKey(0);
+
+color = cvScalar(0,255,0);
+
+//if(pattern_match_status == IMAGE_PASSED)
+=======
+
+ 	    	   std::cout<<"angle = "<<angle<<std::endl;
+ 	    	   std::cout<<"Wander Position = "<<wander_pos<<std::endl;
+ 	    	   Scalar angle_color = Scalar (0,0,255);
+ 	    	   Scalar wander_color = Scalar (0,0,255);
+ 	    	   if (abs(angle) < get->angle_variation)
+ 	    	    {
+ 	    		     isFailed[1] = false;
+ 	    	   	     angle_color = Scalar(0,255,0);
+ 	    	    }
+
+ 	    	    if (abs(wander_pos - get->wander_ref) < get->wander_var )
+ 	    	     {
+ 	    		   isFailed[2] = false ;
+ 	    	       wander_color = Scalar (0,255,0);
+ 	    	    }
+
+ 	    	   get->wander_result = wander_pos;
+ 	    	   //putText(output_image,"Wander = "+to_string(wander_pos), Point(100,100), 1, 3, wander_color, 2, 8);
+ 	    	   //putText(output_image,"Angle = "+to_string(angle), Point(100,150), 1, 3, angle_color, 2, 8);//output_image
+               cout<<"Wander_result -------- "<<get->wander_ref<<endl;
+               cout<<"width_result -------- "<<get->width_ref<<endl;
+
+               line(input, Point(0, wander_pos), Point(input.cols, wander_pos), wander_color,2, 8);//CV_AA
+ 	           circle(input,Point(input.cols/2,wander_pos),10,Scalar(255,255,0),-1,8);
+ 	    	   line(input, Point(0, get->wander_ref-get->wander_var), Point(input.cols, get->wander_ref-get->wander_var), Scalar(0,255,0),2, 8);//CV_AA
+ 	    	   line(input, Point(0, get->wander_ref+get->wander_var), Point(input.cols, get->wander_ref+get->wander_var), Scalar(0,255,0),2, 8);//CV_AA
+
+ 	    	   crop_input1.copyTo(output_image(crop_region1));
+ 	    	   input.copyTo(output_image(crop_region2));
+ 	    	   putText(output_image, "Angle: " + to_string(angle), Point (output_image.cols/2,50+output_image.rows/2), 1, 3, angle_color, 2, 8);
+ 	    	   //putText(output_image, "Angle1  : " + to_string(center_angle[0].x), Point (output_image.cols/2,100+output_image.rows/2), 1, 3, angle_color, 2, 8);
+ 	    	   putText(output_image, "Wander: " + to_string(wander_pos), Point (output_image.cols/2,output_image.rows/2), 1, 3, wander_color, 2, 8);
+ 			   //imshow ("result out", input);
+			   // waitKey(0);
+
+ 	  	     break;
+ 	      }
+ 	   }
+   //imshow ("drawing", input);
+   //waitKey(100);
+ }
+ else if (get->algo == 1) //2nd algorithm
+  {
+         Mat dil;
+         //erode(sobelxy, sobelxy, element1, Point(-1, -1), 1);
+         dilate(sobelxy1, dil, element, Point(-1, -1), 1, BORDER_CONSTANT);
+         Mat thres;
+         Mat dilthr, dilthr1;
+         threshold( dil, dilthr, get->threshold_value, 255,get->threshold_type );//THRESH_BINARY THRESH_OTSU
+         dilate(dilthr, dilthr1, element, Point(-1, -1), 1);
+
+         if (get->img_display == 4)
+          {
+	        output_image = dilthr1.clone();
+	        return output_image;
+          }//Wander_threshold
+
+         vector<Vec4i> lines;
+         vector <int> max_length;
+         vector<Vec4i> result_line;
+         vector<double> result_angle;
+
+         HoughLinesP(dilthr1, lines, 1, CV_PI/180, get->output2_active_time, get->min_length, get->bottom_line_cap );
+         for( size_t i = 0; i < lines.size(); i++ )
+           {
+              Vec4i l = lines[i];
+              int distance = sqrt(pow((l[2] - l[0]), 2) + pow((l[3] - l[1]), 2));
+              float angle = atan2(l[3] - l[1], l[2] - l[0]) * 180.0 / CV_PI;
+              if ( angle  < 35  && angle >= -35 )
+               {
+            	 if ( (distance > (get->min_length)) && distance < get->match_percentage)
+                  {
+            		 max_length.emplace_back(distance);
+            		 result_line.emplace_back(l);
+            		 result_angle.emplace_back((angle));
+                   }
+                 }
+              }
+
+           float avg_angle_p = 0;
+           float avg_angle_n = 0;
+           float avg_angle = 90;
+           int n = 0,p = 0;
+           vector <cv::Point> center, center_angle;
+           if ( max_length.size() > 0)
+            {
+        	   for ( int i=0; i< max_length.size();i++ )
+        	     {
+        		   center.push_back(Point(((result_line[i][2]+result_line[i][0])/2), ((result_line[i][1]+result_line[i][3])/2)));
+                   center_angle.push_back(Point (result_angle[i],((result_line[i][1]+result_line[i][3])/2)));
+                   line(input, Point(result_line[i][0], result_line[i][1]), Point(result_line[i][2], result_line[i][3]), Scalar(255,0,255),5, 8);//CV_AA
+                   putText(output_image, to_string(max_length[i]), Point((i+1)*100,50), 1, 3, Scalar(255,255,0), 2, 8);
+                   putText(output_image, to_string(result_angle[i]), Point(50,(100+(i+1)*100)), 1, 3, Scalar(255,255,0), 2, 8);
+                   std::cout<<"Angle "<<i<<":"<<result_angle[i]<<"  Length :"<<max_length[i]<<std::endl;
+                   if ( result_angle[i] >= 0 && abs(result_angle[i]) < get->angle_variation)
+                    {
+                	   avg_angle_p = avg_angle_p + result_angle[i];
+                	   p++;
+                    }
+                   else if (abs(result_angle[i]) < get->angle_variation)
+                    {
+                	   avg_angle_n = avg_angle_n + result_angle[i];
+                	   n++;
+                    }
+                  }
+
+        	   if ( p > n )
+        	    {
+        		   avg_angle = avg_angle_p/p;
+        	    }
+        	   else if ( p < n )
+        	   {
+        		   avg_angle = avg_angle_n/n;
+        	   }
+        	   else
+        	   {
+        		   int n_diff;
+        		   int p_diff;
+        		   n_diff = abs(int(avg_angle_n))- get->angle_variation;
+        		   p_diff = abs(int(avg_angle_p))- get->angle_variation;
+        		   if (p_diff <= n_diff)
+        		    {
+        			   avg_angle = avg_angle_p/p;
+               	    }
+        		   else
+        			   avg_angle = avg_angle_n/n;
+        	   }
+
+              Scalar angle_color = Scalar(0,0,255);
+
+              if ( abs(avg_angle) < get->angle_variation)
+               {
+            	  isFailed[1] = false;
+            	  angle_color = Scalar(0,255,0);
+				}
+              //putText(output_image, "Angle  : " + to_string(center_angle[0].x), Point (output_image.cols/2,50+output_image.rows/2), 1, 3, angle_color, 2, 8);
+
+              if ( get->method == 0)
+               {
+            	  std::sort(center.begin(), center.end(), ysort_a);
+            	  std::sort(center_angle.begin(), center_angle.end(), ysort_a);
+               }  else
+               {
+            	   std::sort(center.begin(), center.end(), ysort_d);
+            	   std::sort(center_angle.begin(), center_angle.end(), ysort_d);
+               }
+
+              Point  wanderpoint = Point (0, (10+get->wander_ref+get->wander_var));
+              for ( int i=0;i<= center_angle.size();i++)
+               {
+            	 if (abs(center_angle[i].x) < get->angle_variation )
+                  {
+            	 	 wanderpoint = center[i];
+            		 break;
+                  }
+               }
+
+              //circle(input,wanderpoint,10,Scalar(255,255,0),-1,8);
+              Scalar wander_color= Scalar (0,0,255);
+              if ( abs(wanderpoint.y - get->wander_ref) < get->wander_var )
+				{
+					 isFailed[2] = false;
+					 angle_color = Scalar(0,255,0);
+	        	}
+
+              get->wander_result = wanderpoint.y;
+
+              cout<<"Wander_result -------- "<<get->wander_ref<<endl;
+              cout<<"width_result -------- "<<get->width_ref<<endl;
+
+              line(input, Point(0, wanderpoint.y), Point(input.cols, wanderpoint.y), wander_color,2, 8);//CV_AA
+              circle(input,Point(input.cols/2,wanderpoint.y),10,Scalar(255,255,0),-1,8);
+              line(input, Point(0, get->wander_ref-get->wander_var), Point(input.cols, get->wander_ref-get->wander_var), Scalar(0,255,0),2, 8);//CV_AA
+              line(input, Point(0, get->wander_ref+get->wander_var), Point(input.cols, get->wander_ref+get->wander_var), Scalar(0,255,0),2, 8);//CV_AA
+
+              crop_input1.copyTo(output_image(crop_region1));
+              input.copyTo(output_image(crop_region2));
+              putText(output_image, "Angle: " + to_string(avg_angle), Point (output_image.cols/2,50+output_image.rows/2), 1, 3, angle_color, 2, 8);
+              //putText(output_image, "Angle1  : " + to_string(center_angle[0].x), Point (output_image.cols/2,100+output_image.rows/2), 1, 3, angle_color, 2, 8);
+              putText(output_image, "Wander: " + to_string(wanderpoint.y), Point (output_image.cols/2,output_image.rows/2), 1, 3, wander_color, 2, 8);
+              //putText(output_image, to_string(int(avg_angle)), Point(50,100), 1, 5, Scalar(0,255,0), 3, 8);
+         }
+     }
+ else if (get->algo  == 0) //1st algorithm
+        {
+	       Mat dil;
+	       Mat thres;
+	       Mat dilthr;
+	       threshold( sobelxy1, dilthr, get->threshold_value, 255,get->threshold_type );//THRESH_BINARY THRESH_OTSU
+  	       int morph_size = 2;
+	       Mat element = getStructuringElement( MORPH_RECT, Size(1 * morph_size + 1,1 * morph_size + 1), Point(morph_size, morph_size));
+	       if (get->img_display == 4)
+	        {
+	   	      output_image = dilthr.clone();
+	   	      return output_image;
+	        }//Wander_Threshold
+
+	      vector<Vec4i> lines;
+	      vector<vector<Point> > contours1;
+	      vector<Vec4i> hierarchy1;
+	      vector <cv::Point> center_wander, distance_angle;
+	      vector< pair<pair<int, int>,int> > center_distance;
+	      findContours( dilthr, contours1, hierarchy1, CV_RETR_EXTERNAL, CHAIN_APPROX_SIMPLE, Point (-1,-1) );
+	      Mat drawing1 = Mat::zeros( dilthr.size(), CV_8UC3 );
+	      for ( size_t i = 0; i< contours1.size(); i++ )
+	        {
+	    	   int area = contourArea(contours1[i]);
+	    	   RotatedRect minRect = minAreaRect( contours1[i] );;
+	    	   Point2f rect_points[4];
+	    	   minRect.points( rect_points );
+	           int width=minRect.size.width;
+	           if ( minRect.size.width < minRect.size.height )
+	            {
+	        	  minRect.angle = minRect.angle - 90;
+	            }
+	           if (minRect.angle >= - 90)
+	            {
+	        	   width = minRect.size.width;
+	            } else
+	            {
+	            	width = minRect.size.height;
+	            }
+	           if (minRect.angle <-90)
+	        	    minRect.angle = minRect.angle + 180;
+	           //drawContours( input, contours1, (int)i, Scalar(0,0,255), 2, LINE_8, hierarchy1, 0 );
+	           if ( area > 100 && width > get->min_length && abs(minRect.angle) < 25)
+			    {
+	              //drawContours( input, contours1, (int)i, color, 2, LINE_8, hierarchy1, 0 );
+	             center_wander.push_back(minRect.center);
+	             distance_angle.push_back(Point(int(minRect.angle),width));
+	             center_distance.push_back(make_pair(make_pair(int(minRect.center.x), int(minRect.center.y)), width));
+	             for ( int j = 0; j < 4; j++ )
+	              {
+	                line( input, rect_points[j], rect_points[(j+1)%4], color,3 );
+	              }
+	              //cout<<"Angle  :"<<minRect.angle<<endl;
+	              std::cout<<"W  :"<<width<<" H: "<<minRect.size.height<<" A:"<<minRect.angle<<std::endl;
+			    }
+	          }
+
+	          Scalar angle_color = Scalar(0,0,255);
+	          Scalar wander_color= Scalar (0,0,255);
+              int result_angle = 45;
+              int result_wander = 800;
+ 	          if ( center_wander.size() > 0)
+	          {
+ 	           if ( get->method == 0)
+ 	            {
+ 	    	       std::sort(center_wander.begin(), center_wander.end(), ysort_a);
+ 	            } else
+ 	            {
+ 	        	   std::sort(center_wander.begin(), center_wander.end(), ysort_d);
+ 	             }
+ 	           std::sort(distance_angle.begin(), distance_angle.end(), ysort_d);
+		       //std::sort(center_distance.begin(), center_distance.end(), ysort_d);
+		       sort(center_distance.begin(), center_distance.end(), sortbysec);
+		       result_angle = int(distance_angle[0].x);
+		       result_wander = center_wander[0].y;
+	           circle(input,center_wander[0],10,Scalar(255,255,0),-1,8);
+	           putText(input, "A:" + to_string(distance_angle[0].x), Point(center_distance[0].first.first, center_distance[0].first.second), 1, 3, Scalar(255,255,255), 2, 8);
+	           circle(input,Point(center_distance[0].first.first, center_distance[0].first.second),5,Scalar(255,0,255),-1,8);
+
+	           if (abs(distance_angle[0].x) < get->angle_variation )
+	            {
+	    	      isFailed[1] = false;
+	      	      angle_color = Scalar(0,255,0);
+	            }
+
+	           if (abs(center_wander[0].y - get->wander_ref) < get->wander_var)
+	            {
+	      	      isFailed[2] = false ;
+	       	      wander_color = Scalar (0,255,0);
+	           }
+
+	           get->wander_result = center_wander[0].y;
+	          }
+
+ 	          cout<<"Wander_result -------- "<<get->wander_ref<<endl;
+ 	          cout<<"width_result -------- "<<get->width_ref<<endl;
+
+ 	          line(input, Point(0, get->wander_ref-get->wander_var), Point(input.cols, get->wander_ref-get->wander_var), Scalar(0,255,0),2, 8);//CV_AA
+	          line(input, Point(0, get->wander_ref+get->wander_var), Point(input.cols, get->wander_ref+get->wander_var), Scalar(0,255,0),2, 8);//CV_AA
+              cout<<"Result image "<<endl;
+
+  	          crop_input1.copyTo(output_image(crop_region1));
+  	          input.copyTo(output_image(crop_region2));
+  	          putText(output_image, "Angle: " + to_string(result_angle), Point (output_image.cols/2,50+output_image.rows/2), 1, 3, angle_color, 2, 8);
+	          //putText(output_image, "Angle1  : " + to_string(center_angle[0].x), Point (output_image.cols/2,100+output_image.rows/2), 1, 3, angle_color, 2, 8);
+	          putText(output_image, "Wander: " + to_string(result_wander), Point (output_image.cols/2,output_image.rows/2), 1, 3, wander_color, 2, 8);
+     }
+
+
+
+//  auto t2 = high_resolution_clock::now();
+//  /* Getting number of milliseconds as an integer. */
+//  auto ms_int = duration_cast<milliseconds>(t2 - t1);
+//  std::cout << ms_int.count() << "ms\n";
+//  if(pattern_match_status == IMAGE_PASSED)
+>>>>>>> 878e9d1406c178fc8d32ab3be162941f76356869
+//  {
+//  	write_string = "Passed";
+//  	get->no_of_pass++;
+//  	color = cvScalar(12,213,125);//(100,255,0);
+//  	matching_pass = true;
+////    system ("echo 1 > /sys/class/gpio/gpio20/value");
+////    usleep(get->output2_active_time * 1000);
+////    system ("echo 0 > /sys/class/gpio/gpio20/value");
+//  	// PhidgetDigitalOutput_setDutyCycle(ch0, 0);
+//  }
+//  else if(pattern_match_status == IMAGE_FAILED)
+//  {
+//
+//  	write_string = "Failed";
+//  	get->no_of_fail++;
+// // 	cout<<"write string:"<<write_string;
+//  	color = cvScalar(0,0,255);
+// // 	cout<<"overlay:"<<get->should_difference_image_be_overlayed;
+//  }
+//  else
+//  {
+//	  	write_string = "Fail";
+//	  	get->no_of_fail++;
+//	  	color = cvScalar(0,0,255);
+//	  	alignment_fails = true;
+//  }
+
+<<<<<<< HEAD
+
+
+// if(get->output2_active_state == HIGH_on_Successful_Matching || get->output1_active_state == HIGH_on_Matching_Failure)
+//
+//	  Set_GPO_1_LOW();
+//  else
+//	  Set_GPO_1_HIGH();
+//   if(get->output2_active_state == HIGH_on_Alignment_Failure)
+//
+//	   Set_GPO_2_LOW();
+//   else
+//      Set_GPO_2_HIGH();
+
+if (isFailed[0] || isFailed[1] || isFailed[2] )
+  {
+	  std::cout<<"entering to the fail mode .... "<<std::endl;
+      result_string = "Fail";
+	  color = Scalar (0,0,255);
+	  get->no_of_fail++;
+	  write_string = "Fail";
+    //  Toggle_GPO_2(1000);
+	 //   Set_GPO_2_HIGH();
+    }
+  else
+  {
+	  std::cout<<"entering to the Pass mode .... "<<std::endl;
+	  result_string = "PASS";
+	  color = Scalar (0,255,0);
+	  get->no_of_pass++;
+	  write_string = "Passed";
+	 // Toggle_GPO_1(1000);
+	 //  Set_GPO_1_HIGH();
+  }
+
+
+  std::string total_result = "P:" + to_string(get->no_of_pass)+ " F:"+ to_string(get->no_of_fail);
+  cv::putText(output_image, result_string, cvPoint(220,90), cv::FONT_HERSHEY_COMPLEX_SMALL, 6 , color, 4, CV_AA);
+  cv::putText(output_image, total_result, cvPoint(0,output_image.rows-20), cv::FONT_HERSHEY_COMPLEX_SMALL, 3 , color, 4, CV_AA);
+
+  int time = 100;
+
+=======
+  color = cvScalar(0,255,0);
+
+   if(get->width_check == 0)
+   {
+	   isFailed[0]  = false;
+   }
+   if(get->angle_check == 0)
+   {
+	   isFailed[1]  = false;
+   }
+
+   if(get->wander_check == 0)
+   {
+	   isFailed[2]  = false;
+   }
+
+   if ( (isFailed[0] || isFailed[1] || isFailed[2] ))
+    {
+       result_string = "FAIL";
+	   color = Scalar (0,0,255);
+	   if(get->fail_out)
+	    {
+	      write_string = "Failed";
+	    }
+	   get->no_of_fail++;
+	   cout<<"Failed cases :"<<isFailed[0]<<";"<<isFailed[1]<<";"<<isFailed[2]<<endl;
+	   //getchar();
+   }
+    else {
+       result_string = "PASS";
+	   color = Scalar (0,255,0);
+	   write_string = "Passed";
+	   get->no_of_pass++;
+   }
+
+   cout<<"Write_string ------------- "<<write_string<<endl;
+
+   std::string total_result = "P:" + to_string(get->no_of_pass)+ " F:"+ to_string(get->no_of_fail);
+   cv::putText(output_image, result_string, cvPoint(220,90), cv::FONT_HERSHEY_COMPLEX_SMALL, 6 , color, 4, CV_AA);
+   cv::putText(output_image, total_result, cvPoint(0,output_image.rows-20), cv::FONT_HERSHEY_COMPLEX_SMALL, 3 , color, 4, CV_AA);
+   int time = 100;
+>>>>>>> 878e9d1406c178fc8d32ab3be162941f76356869
+
+//  if (result_string == "FAIL")
+//  {
+//	     // inc++;
+//	  //	  string path_ref ="/home/saravana/fail/"+ to_string(inc)+".bmp" ;
+//	  ///home/saravana/ITC/fail/machine/F1/MV-CA023-10GC+02F10962848/fail
+//	  std::string path_ref = load_path + "fail/" + to_string(inc) + ".jpg";
+//	  time =0;
+//	  	  imwrite(path_ref, output_image);
+//
+//  }
+//	  imshow ("Result", output_image);
+//	  waitKey(time);
+//  if ( pattern_match_status != IMAGE_PASSED)
+//   {
+//	 //For PC based system
+// // PhidgetDigitalOutput_setState_async(ch0, 1, setStateDone, NULL);
+//
+//	 if (get->output2_active_time > 1 )
+//	 {
+//		unsigned char ontime = {0x01};
+//		ontime = ontime + get->output1_active_time;
+////  system ("echo 1 > /sys/class/gpio/gpio21/value");
+////  usleep(get->output1_active_time * 1000);
+////  system ("echo 0 > /sys/class/gpio/gpio21/value");
+// }
+// }
+
+     string temp = "";
+//   job_select = "/home/ubilinux/config_files/" + get->job_cfg + ".xml";
+//    if ( FileExists(job_select))
+//      {
+//		  // Parse the XML into the property tree.
+//		  pt::read_xml(job_select, tree);
+//		  // Use `get_child` to find the node containing the books and
+//		  // iterate over its children.
+//		  // `BOOST_FOREACH()` would also work.
+//	    //  for (const auto &job_name : tree.get_child("application_configurations.quick_menu"))
+//	    for (const auto &job_name : tree.get_child("application_configurations.quick_menu"))
+//		   {
+//		   if ( job_name.first == "change_name")
+//			   {
+//				   //std::cout << job_name.second.data() << '\n';
+//				temp = job_name.second.data();
+//				if (temp == "NULL")
+//					temp = "Default";
+//			   }
+//		   }
+//    }
+//    else
+//    {
+//    	temp ="Default";
+//    }
+
+    new_data.id = CURRENT_JOB;
+	new_data.data = temp;
+	get->tcp_data.push_back(new_data);
+
+	auto t2 = std::chrono::high_resolution_clock::now();
+	/* Getting number of milliseconds as an integer. */
+	auto ms_int = std::chrono::duration_cast<std::chrono::milliseconds>(t2 - t1);
+    std::cout<<"Algo Time  :" << ms_int.count() << "ms\n";
+    auto cycle_end = std::chrono::high_resolution_clock::now();
+    //double process_time = (double (cycle_end - cycle_start)) / CLOCKS_PER_SEC;
+    auto process_time = std::chrono::duration_cast<std::chrono::nanoseconds>(cycle_end-cycle_start).count()/1000000;
+
+    cycles = 1000 / float(process_time);
+    get->cycle_speed = cycles * 60 ;//cycle per minute
+    std::cout<<"\n cycle speed : "<<cycles;
+    //std::cout<<"\n Process start time taken\n"<<cycle_start;
+    //std::cout<<"\n Process end time taken\n"<<cycle_end;
+    std::cout<<"\n Process time taken\n"<<process_time;
+    cycle_start = cycle_end;
+    // updating fps
+
+#ifdef ENABLE_EXAMPLE
+  int result = 0;
+  cv::Mat tmp_gray;
+  std::string status = "NIL";
+  nuera::data_pair new_data;
+
+  switch(get->selection) {
+    default:
+    case 0: {       // Streaming, without doing any processing
+      result   = 0;
+      status   = "STREAMING";
+      break;
+    }
+
+    case 1: {       // Thresholding, after converting to Grayscale(from RGB)
+      if(input_image.channels() == 3) {
+        cv::Mat tmp_gray;
+        cv::cvtColor(input_image, tmp_gray, cv::COLOR_RGB2GRAY);
+        cv::threshold(tmp_gray, output_image, get->threshold_limit, 255, get->threshold_type);
+      } else {
+        cv::threshold(input_image, output_image, get->threshold_limit, 255, get->threshold_type);
+      }
+      result   = countNonZero(output_image);
+      status   = "THRESHOLDING";
+      break;
+    }
+
+    case 2: {       // Brightness factor, calculating for the selected ROI
+      result = int(1000 * get_brightness(input_image, get->roi[ROI_1]));
+      status = "BRIGHTNESS CHECK";
+      break;
+    }
+
+    case 3: {       // Drawing selected ROI's
+      rectangle(output_image, get->roi[ROI_1], COLOR_BLUE, 1, CV_AA);     // drawing ROI 1
+      rectangle(output_image, get->roi[ROI_2], COLOR_GREEN, 1, CV_AA);    // drawing ROI 2
+      result   = 0;
+      status   = "ROI FEEDBACK";
+      break;
+    }
+  }
+
+  // sending the tcp data only if there is a change in the value
+  get->result = result;
+  new_data.id = RESULT;
+  new_data.data = std::to_string(result);
+  get->tcp_data.push_back(new_data);
+#ifdef ENABLE_MODBUS
+      // updating ROI_1 values to PLC using MODBUS
+      mb.modbus_write_register(2, result);
+#endif
+
+  // push the status for updating GUI, if there is a change in the value
+  get->status = status;
+  new_data.id = STATUS;
+  new_data.data = status;
+  get->tcp_data.push_back(new_data);
+#endif
+
+#ifdef ENABLE_CUSTOM_TCP
+  std::string custom_tcp_data = "CuStOm_TcP_dAtA";
+  if(custom_tcp.is_client_connected()) {
+    custom_tcp.send_data((char*)custom_tcp_data.c_str(), strlen(custom_tcp_data.c_str()));
+  }
+#endif
+  // returns an image needs to displayed in the Web-GUI
+  result = write_string;
+  return output_image;
+}
+
+void exit_image_processing() {
+  // Add required shutdown/exit sequences here
+
+
+
+
+/*********************    DO NOT MODIFY THE BELOW CONTENTS    *************************************/
+#ifdef ENABLE_MODBUS
+  /* close connection and free the memory */
+  mb.modbus_close();
+#endif
+
+#ifdef ENABLE_CUSTOM_TCP
+  custom_tcp.close_server();
+  custom_tcp.close_stream();
+#endif
+/**************************************************************************************************/
+
+  return;
+}
+
+double get_brightness(const cv::Mat& frame, cv::Rect roi) {
+  cv::Mat temp, color[3], lum;
+  temp = frame(roi);
+
+  cv::split(temp, color);
+
+  color[0] = color[0] * 0.299;
+  color[1] = color[1] * 0.587;
+  color[2] = color[2] * 0.114;
+
+  lum = color[0] + color [1] + color[2];
+
+  cv::Scalar summ = cv::sum(lum);
+
+  double brightness = summ[0]/((pow(2,8)-1)*frame.rows * frame.cols) * 2; //-- percentage conversion factor
+
+  return brightness;
+ }
+
+
+
+
+/* Sample function calls for Custom TCP communication
+
+  // send TCP data
+  char send_buf[200];
+  fill --> send_buf
+  if(custom_tcp.is_client_connected()) {
+    custom_tcp.send_data(send_buf, sizeof(send_buf));
+  }
+
+  // receive TCP data
+  char recv_buf[200];
+  if(custom_tcp.is_client_connected()) {
+    custom_tcp.recv_data(recv_buf, sizeof(recv_buf));
+  }
+  recv_buf --> decipher data
+
+*/
+
+/* Sample function calls for MODBUS communication
+
+  // read coil
+  bool read_coil;
+  mb.modbus_read_coils(0, 1, &read_coil);
+
+
+  // read input bits(discrete input)
+  bool read_bits;
+  mb.modbus_read_input_bits(0, 1, &read_bits);
+
+
+  // read holding registers
+  uint16_t read_holding_regs[1];
+  mb.modbus_read_holding_registers(0, 1, read_holding_regs);
+
+
+
+  // read input registers
+  uint16_t read_input_regs[1];
+  mb.modbus_read_input_registers(0, 1, read_input_regs);
+
+
+  // write single coil
+  mb.modbus_write_coil(0, true);
+
+
+
+  // write single register
+  mb.modbus_write_register(0, 123);
+
+
+  // write multiple coils
+  bool write_cols[4] = {true, true, true, true};
+  mb.modbus_write_coils(0,4,write_cols);
+
+
+  // write multiple registers
+  uint16_t write_regs[4] = {123, 123, 123, 222};
+  mb.modbus_write_registers(0, 4, write_regs);
+
+*/
+

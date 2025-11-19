@@ -1,0 +1,19 @@
+12:26:20 **** Incremental Build of configuration Debug for project ubot_project_template ****
+make all 
+Building file: ../src/image_processing/process_image.cpp
+Invoking: GCC C++ Compiler
+g++ -std=c++0x -DVERSION="\"$(date "+%Y-%m-%d %H:%M:%S")\"" -I/opt/MVS/Samples_LinuxSDK/include -I/opt/MVS/include -I/opt/opencv_4.5.2/include/opencv4 -I/usr/include/libxml2 -I"/home/thirishadharshini/git_workspace_APCT/ubot_apps/ubot_project_template/src/" -O0 -g3 -w -c -fmessage-length=0 `pkg-config --cflags --libs opencv` -MMD -MP -MF"src/image_processing/process_image.d" -MT"src/image_processing/process_image.o" -o "src/image_processing/process_image.o" "../src/image_processing/process_image.cpp"
+Package opencv was not found in the pkg-config search path.
+Perhaps you should add the directory containing `opencv.pc'
+to the PKG_CONFIG_PATH environment variable
+No package 'opencv' found
+Finished building: ../src/image_processing/process_image.cpp
+ 
+Building target: UBOT_APP
+Invoking: GCC C++ Linker
+g++ -L/opt/MVS/Samples_LinuxSDK/lib/64 -L/opt/MVS/lib/64 -L/opt/opencv_4.5.2/lib -o "UBOT_APP"  ./src/xml_parser/xml_parser.o  ./src/utilities/utilities.o  ./src/tcp_communication/tcp_client.o ./src/tcp_communication/tcp_communication.o ./src/tcp_communication/tcp_server.o ./src/tcp_communication/tcp_stream.o  ./src/system_configurations/file_operations.o ./src/system_configurations/ini.o ./src/system_configurations/ini_reader.o ./src/system_configurations/set_network_config.o ./src/system_configurations/sys_config.o  ./src/serial_communication/serial.o  ./src/modbus/modbus.o  ./src/io_nayanam/gpio_functions.o ./src/io_nayanam/hsio.o ./src/io_nayanam/i2c_wrapper.o  ./src/image_processing/pattern_match.o ./src/image_processing/process_image.o  ./src/basler_camera/hikv_camera.o  ./src/application_configurations/app_config.o  ./src/application/application.o  ./src/NUERA_APP.o  ./.metadata/.plugins/org.eclipse.cdt.make.core/specs.o    -lopencv_core -lopencv_flann -lMediaProcess -lMVGigEVisionSDK -lMVRender -lMvCameraControl -lMvUsb3vTL -lopencv_calib3d  -lopencv_photo -lopencv_features2d -lxml2 -lpthread -lopencv_highgui -lopencv_imgproc -lopencv_imgcodecs -lopencv_video
+Finished building target: UBOT_APP
+ 
+
+12:26:22 Build Finished. 0 errors, 0 warnings. (took 2s.522ms)
+

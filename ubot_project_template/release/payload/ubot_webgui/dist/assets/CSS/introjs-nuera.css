@@ -1,0 +1,196 @@
+  .introjs-helperNumberLayer, .introjs-button.introjs-prevbutton.introjs-hidden ,
+  .introjs-button.introjs-nextbutton.introjs-disabled{
+    display: none;
+  }
+
+  .introjs-tooltiptext {
+    position: relative;
+  }
+  .introjs-tooltip {
+    min-width: 300px;
+    max-width: 400px;
+    min-height: 149.2px;
+    max-height: 540px;
+    border-radius: 3px;
+    padding: 0px;
+    background-color: rgb(66, 63, 64);
+  }
+
+  .introjs-tooltipbuttons {
+    text-align: right;
+    white-space: nowrap;
+    min-width: 300px;
+    max-width: 400px;
+    height: 44px;
+    border-radius: 4px;
+    background-color: rgb(99, 97, 97);
+  }
+
+  .introjs-tooltipBody {
+    min-height: 62px;
+    text-align: center;
+  }
+
+  .introjs-tooltipHeading{
+    min-width: 300px;
+    max-width: 400px;
+    height: 40.1px;
+    background-color: rgb(99, 97, 97);
+  }
+  .introjs-tooltipHeadingText{
+    font-weight: bold;
+    padding-left: 20px;
+    padding-top: 10px;
+    color: #ffffff;
+    background-color: rgb(99, 97, 97);
+  }
+
+  .introjs-tooltipBodyText{
+    padding-top: 21px;
+    padding-left: 32px;
+    padding-right: 20px;
+    letter-spacing: -0.1px;
+    color: #ffffff;
+    min-height: 20px;
+    font-family: 'Proxima Nova', sans-serif;
+    font-size: 16px;
+    min-height: 60px;
+    text-align: left;
+  }
+
+  .introjs-button {
+    border: 0px solid transparent;
+    text-shadow: 0px 0px 0 transparent;
+    color: #f9df74;
+    background-color: transparent;
+    background-image: linear-gradient(transparent, transparent);
+    margin-top: 0px;
+  }
+  a:not([href]):not([tabindex]) {
+    color: #f9df74;
+    text-decoration: none;
+}
+  .introjs-button:hover {
+    border-color: transparent;
+    text-decoration: none;
+    color: #f9df74;
+    box-shadow: 0px 0px 0px transparent;
+  }
+
+  .introjs-nextbutton.introjs-fullbutton:hover{
+    color: #f9df74;
+  }
+
+  .introjs-skipbutton, .introjs-button.introjs-skipbutton.introjs-donebutton {
+    position: absolute;
+    background-image: url('../../../src/assets/Images/close.png');
+    float: right;
+    right: 20px;
+    border: 0px transparent;
+    top: 14px;
+    height: 18px;
+    background-repeat: no-repeat;
+    background-color: transparent;
+  }
+
+  .introjs-nextbutton, .introjs-nextbutton.introjs-fullbutton {
+    top: 6px;
+    height: 17px;
+    font-family: 'Proxima Nova', sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #f9df74;
+  }
+
+  .introjs-button.introjs-nextbutton.introjs-fullbutton:hover {
+    color: #f9df74;
+  }
+
+  .introjs-button.introjs-prevbutton {
+    top: 7px;
+    height: 17px;
+    font-family: 'Proxima Nova', sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #ffffff;
+    float: left;
+  }
+  .introjs-prevbutton:hover {
+    color: #f9df74
+  }
+
+  a:not([href]):not([tabindex]):hover {
+    color: #f9df74;
+    text-decoration: none;
+  }
+
+  .Circle {
+    width: 25px;
+    height: 25px;
+    background: rgb(89,85,84);
+    color: white;
+    border-radius: 50px;
+  }
+
+  .introjs-tooltipBodyValueChange{
+    padding-left: 40px;
+    padding-right: 20px;
+    letter-spacing: -0.1px;
+    position: relative;
+    bottom: 30px;
+    text-align: left;
+    height: 30px;
+    font-family: ProximaNova;
+    font-size: 16px;
+    color: #ffffff;
+  }
+
+  .intro-tooltipSubHeading {
+    margin: 20px;
+    max-height: 70px;
+    width: 358px;
+  }
+
+  .number-arrow {
+    float: right;
+    padding-right: 10px;
+    padding-top: 7px;
+  }
+
+  .number{
+    margin-top: 14px;
+    margin-bottom: 24px;
+    margin-left: 65px;
+    width: 267px;
+    height: 42px;
+    color: white;
+    padding-left: 10px;
+    padding-top: 7px;
+    text-align: left;
+    border-radius: 4px;
+    border: solid 1px #767676;
+  }
+
+  .button{
+    margin-top: 14px;
+    margin-left: 65px;
+    width: 119px;
+    height: 44px;
+    border: solid 1px #f8de74;
+  }
+
+  .button-text {
+    width: 71px;
+    height: 22px;
+    font-family: 'Proxima Nova', sans-serif;
+    font-size: 18px;
+    font-weight: bold;
+    text-align: left;
+    color: #eed571;
+    margin: 8px 24px;
+  }
+  .introjs-showElement, tr.introjs-showElement > td, tr.introjs-showElement > th {
+    pointer-events: none;
+  }

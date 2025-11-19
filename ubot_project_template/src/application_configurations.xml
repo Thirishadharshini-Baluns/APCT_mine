@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<application_configurations alias="Application">
+	<app_configs alias="App Configs">
+		<!-- Command ID for this section is 1 -->
+		<controls_and_display alias="Result and Controls" status="enable" role="operator">
+			<img_display status="control" id="28" type="dropdown" options="Input_Image, Color_Check_O/P, Width_Input, Width_Threshold, Wander_Input, Wander_cvtcolor, Wander_Threshold, pre_calib,Final_Output, widthParticleIP, widthPArticleOP" paramTitle="Select Image Type for display" default="0">8</img_display>
+			<Rotate_img status="control" id="45" type="dropdown" options="ROTATE_90_CLOCKWISE, ROTATE_180, ROTATE_90_COUNTERCLOCKWISE, NO_ROTATE" paramTitle="Select Threshold Type" default="0">2</Rotate_img>
+			<check_for status="control" id="24" type="dropdown" options="Brown, White" paramTitle="check color variation " default="0">0</check_for>
+			<flagging_thresh_value status="control" id="44" type="slider" paramTitle="Enter Threshold limit" min="0" max="255" step="1" default="50">144</flagging_thresh_value>
+			<flagging_area status="control" id="43" type="integer" paramTitle="Enter the flag max_area" min="0" max="100000" default="220">100</flagging_area>
+			<width_threshold_variation status="control" id="36" type="slider" paramTitle="Enter Threshold limit" min="0" max="255" step="1" default="5">45</width_threshold_variation>
+			<Hue_value status="control" id="9" type="integer" paramTitle="Enter H value" min="0" default="10">180</Hue_value>
+			<Saturation_value status="control" id="29" type="integer" paramTitle="Enter S value " default="100">100</Saturation_value>
+			<Luminance_value status="control" id="8" type="integer" paramTitle="Enter V value " min="0" max="255" default="160">160</Luminance_value>
+			<shift_value status="control" id="3" type="integer" paramTitle="Kernel size -1" default="1">0</shift_value>
+			<extra_ejection status="control" id="42" type="integer" paramTitle="3 max_area" min="0" max="1000" default="220">0</extra_ejection>
+		</controls_and_display>
+		<shift_timing alias="Shift Time" status="enable" role="developer">
+			<first_hour status="control" id="50" type="integer" paramTitle="First Shift Start Hour" min="00" max="23" default="06">6</first_hour>
+			<first_min status="control" id="51" type="integer" paramTitle="First Shift Start Min" min="00" max="59" default="30">30</first_min>
+			<second_hour status="control" id="52" type="integer" paramTitle="First Shift Start Hour" min="00" max="23" default="15">15</second_hour>
+			<second_min status="control" id="53" type="integer" paramTitle="First Shift Start Min" min="00" max="59" default="00">0</second_min>
+			<third_hour status="control" id="54" type="integer" paramTitle="First Shift Start Hour" min="00" max="23" default="23">23</third_hour>
+			<third_min status="control" id="55" type="integer" paramTitle="First Shift Start Min" min="00" max="59" default="00">0</third_min>
+		</shift_timing>
+		<algorithm_controls alias="Algorithm controls" status="enable" role="developer">
+			<algo status="control" id="7" type="dropdown" options="White,Mulit_Color,Black" paramTitle="Select verification method" default="0">0</algo>
+		</algorithm_controls>
+		<reference_controls alias="Reference controls" status="enable" role="developer">
+			<width_result status="indicator" id="0" type="integer" paramTitle="Display Width result " default="0">89</width_result>
+			<angle_result status="indicator" id="25" type="float" paramTitle="Result of Angle" min="-90" max="90" default="0.5">0.00</angle_result>
+			<wander_result status="indicator" id="18" type="integer" paramTitle="Display the wander results" default="0">26</wander_result>
+		</reference_controls>
+		<job_cfg alias="Job CFG" status="enable" role="developer">
+			<job_cfg status="control" id="19" type="string" paramTitle="Current Job Select Name" default="Default">Default</job_cfg>
+			<change_name status="control" id="20" type="string" paramTitle="Change the Job Name" default="Default">Default</change_name>
+			<current_job status="indicator" id="21" type="string" paramTitle="Current Job Select Name" default="Default">Default</current_job>
+			<load_job status="control" id="22" type="button" paramTitle="Press to load the Job" default="LOAD">LOAD</load_job>
+			<save_job status="control" id="23" type="button" paramTitle="Press to save the Job" default="LOAD">SAVE</save_job>
+		</job_cfg>
+		<output_settings alias="Output Settings" status="enable" role="developer">
+			<output1_active_state status="control" id="10" type="dropdown" options="HIGH on Failure Matching" paramTitle="Output state when a Sucessful" default="0">0</output1_active_state>
+			<output1_active_time status="control" id="11" type="integer" paramTitle="Active time in ms" min="0.01" max="1000" step="0.01" default="3">1</output1_active_time>
+			<output2_active_state status="control" id="12" type="dropdown" options="HIGH on Successful" paramTitle="Output state failure" default="0">0</output2_active_state>
+			<output2_active_time status="control" id="13" type="integer" paramTitle="Active time in ms" min="0.01" max="1000" step="0.01" default="3">1</output2_active_time>
+		</output_settings>
+		<Unused_controls alias="Unused controls" status="enable" role="developer">
+			<threshold_type status="control" id="26" type="dropdown" options="THRESH_BINARY,THRESH_BINARY_INV,THRESH_TRUNC,THRESH_TOZERO" paramTitle="Select Threshold Type" default="0">0</threshold_type>
+			<threshold_value status="control" id="27" type="slider" paramTitle="Enter Threshold limit" min="0" max="255" step="1" default="50">60</threshold_value>
+			<no_of_pass status="indicator" id="15" type="integer" paramTitle="Displays the No of Pass" default="0">0</no_of_pass>
+			<no_of_fail status="indicator" id="16" type="integer" paramTitle="Displays the No of Fail" default="0">0</no_of_fail>
+			<cycle_speed status="indicator" id="14" type="integer" paramTitle="Displays the processed Frame per Minute" default="0">0</cycle_speed>
+		</Unused_controls>
+	</app_configs>
+	<quick_menu alias="Operator Panel" status="enable" role="operator">
+		<!-- Command ID for this section is 1 -->
+		<image_to_display status="control" id="40" type="dropdown" options="Odd, Even, Both" paramTitle="Select The Type of Images to be displayed" default="0">2</image_to_display>
+		<update_template status="control" id="5" type="button" paramTitle="Press this button to update current image as template" default="SAVE">SAVE</update_template>
+		<wander_var status="control" id="30" type="integer" paramTitle="Wander Var" min="0" max="1000" default="220">20</wander_var>
+		<wander_ref status="control" id="31" type="integer" paramTitle="Wander Reference" min="0" max="1000" default="220">72</wander_ref>
+		<min_diff_angle status="control" id="2" type="slider" paramTitle="Enter Threshold limit" min="0" max="45" step="1" default="5">13</min_diff_angle>
+		<least_diff_angle status="control" id="6" type="integer" paramTitle="Enter the diff_value " min="0" max="1000" default="220">0</least_diff_angle>
+		<width_var status="control" id="32" type="integer" paramTitle="Width Var " min="0" max="1000" default="220">15</width_var>
+		<width_ref status="control" id="33" type="integer" paramTitle="Width Ref " min="0" max="1000" default="220">98</width_ref>
+		<width_check status="control" id="37" type="boolean" paramTitle="width_check output enable/disable" default="0">1</width_check>
+		<wander_check status="control" id="38" type="boolean" paramTitle="wander_check output enable/disable" default="0">1</wander_check>
+		<angle_check status="control" id="39" type="boolean" paramTitle="angle_check output enable/disable" default="0">1</angle_check>
+		<flag_check status="control" id="46" type="boolean" paramTitle="Color_check output enable/disable" default="0">1</flag_check>
+		<print_counter status="control" id="47" type="boolean" paramTitle="Creese_check output enable/disable" default="0">0</print_counter>
+		<reset_counter status="control" id="17" type="button" paramTitle="Press to reset the count" default="RESET">RESET</reset_counter>
+		<calib_update status="control" id="48" type="button" paramTitle="Press this button to load the calib value" default="LOAD">LOAD</calib_update>
+		<fail_out status="control" id="4" type="boolean" paramTitle="Fail output enable/disable" default="0">1</fail_out>
+		<log_img status="control" id="41" type="boolean" paramTitle="Train the static input image" default="0">1</log_img>
+		<log_good status="control" id="34" type="boolean" paramTitle="Train the static input image" default="0">0</log_good>
+		<Save_Raw status="control" id="1" type="dropdown" options="Don't_Save, Save" paramTitle="Select Threshold Type" default="0">0</Save_Raw>
+		<send_mail status="control" id="49" type="button" paramTitle="Press this button to send email" default="SEND">SEND</send_mail>
+		<debug status="control" id="35" type="boolean" paramTitle="Print Data But Not Use it to Verify" default="0">0</debug>
+	</quick_menu>
+	<tab_menu alias="Tab Menu">
+		<tag_1 tag="Result"/>
+		<tag_2 tag="Job_CFG"/>
+		<tag_count count="2"/>
+	</tab_menu>
+	<roi_selection alias="Region of Interest">
+		<!-- Command ID for this section is 2 -->
+		<roi_1 alias="WIDTH" status="enable" color="navy" role="operator">
+			<roi_start_x status="control" id="0" type="integer" paramTitle="Set ROI Start X" default="0">46</roi_start_x>
+			<roi_start_y status="control" id="1" type="integer" paramTitle="Set ROI Start Y" default="0">12</roi_start_y>
+			<roi_width status="control" id="2" type="integer" paramTitle="Set ROI Start Width" default="50">131</roi_width>
+			<roi_height status="control" id="3" type="integer" paramTitle="Set ROI Start Height" default="50">248</roi_height>
+		</roi_1>
+		<roi_2 alias="WANDER_AND_ANGLE" status="enable" color="teal" role="operator">
+			<roi_start_x status="control" id="4" type="integer" paramTitle="Set ROI Start X" default="0">73</roi_start_x>
+			<roi_start_y status="control" id="5" type="integer" paramTitle="Set ROI Start Y" default="0">291</roi_start_y>
+			<roi_width status="control" id="6" type="integer" paramTitle="Set ROI Start Width" default="50">59</roi_width>
+			<roi_height status="control" id="7" type="integer" paramTitle="Set ROI Start Height" default="50">106</roi_height>
+		</roi_2>
+		<roi_3 alias="FLAGGING" status="enable" color="yellow" role="operator">
+			<roi_start_x status="control" id="8" type="integer" paramTitle="Set ROI Start X" default="0">73</roi_start_x>
+			<roi_start_y status="control" id="9" type="integer" paramTitle="Set ROI Start Y" default="0">16</roi_start_y>
+			<roi_width status="control" id="10" type="integer" paramTitle="Set ROI Start Width" default="50">59</roi_width>
+			<roi_height status="control" id="11" type="integer" paramTitle="Set ROI Start Height" default="50">206</roi_height>
+		</roi_3>
+		<roi_4 alias="MASK" status="enable" color="Green" role="operator">
+			<roi_start_x status="control" id="12" type="integer" paramTitle="Set ROI Start X" default="0">65</roi_start_x>
+			<roi_start_y status="control" id="13" type="integer" paramTitle="Set ROI Start Y" default="0">281</roi_start_y>
+			<roi_width status="control" id="14" type="integer" paramTitle="Set ROI Start Width" default="50">68</roi_width>
+			<roi_height status="control" id="15" type="integer" paramTitle="Set ROI Start Height" default="50">66</roi_height>
+		</roi_4>
+	</roi_selection>
+</application_configurations>
+<!-- APP_VERSION:1.2.3  -->
+<!-- ###################################	USAGE INSTRUCTIONS/RULES	######################################
+
+1. Category (eg: app_configs, etc. in current example)
+ 	> creates a separate set of options/sub-categories under Application section in the Web-GUI
+ 	> this tag should have the below attributes
+ 		> alias - category name which should be displayed in the GUI
+ 	> controls can be grouped under this Category based on Application (refer below example)
+ 	> Example Applications: 1D Barcode Scanner, QR Code Scanner, Pharmacode Scanner, etc.
+
+2. Sub-Category (eg: threshold, hough_circle, etc.)
+	> creates a set of options/parameters under each Category
+	> this tag should have the below attributes
+		> alias - name which should be listed in the dropdown under each category (eg: alias="Thresholding")
+		> status - show/hide the control from the GUI in all access levels (eg: status="enable/disable")
+		> role - show/hide the control in the GUI based on access levels (eg: role="operator/supervisor/developer")
+	> controls which needs different level of access can be grouped and can be assigned with role attribute
+	
+3. Parameter (eg: threshold_value, threshold_limit, etc.)
+	> this is the actual parameter which gets populated as controls in the GUI
+	> this tag should have the below attributes
+		> status - to show or hide the control (enable/disable)
+		> id - this id will be used as a reference by the application. So enter unique ID.
+		> type - type of control which should be populated in the GUI (eg: type="boolean/string/integer/float/double/dropdown/radio/button")
+			> boolean, string, integer, float, double are standard data types used in C++
+			> dropdown & radio is equivalent to enum option which has defined number/list of options
+			> if type is dropdown/radio then it should be followed by another attribute called "options"
+			> options attribute should have the list of options for the corresponding dropdown/radio
+			> eg: type="dropdown" options="THRESH_BINARY,THRESH_BINARY_INV,THRESH_TRUNC,THRESH_TOZERO_INV"
+			> button type will generate an event which will send command to application
+		
+		> default - the value which should be taken while resetting the controls/parameters
+		> color - applicable only for ROI section. Below is a list of possible colors
+
+			white, silver, gray, black, red, maroon, yellow, olive, lime, green, aqua, teal, blue, navy, fuchsia, purple
+
+NOTE:
+Ensure that you are following the typical XML file standard while creating nodes/tags apart from the above set of rules
+		
+########################################################################################################## -->

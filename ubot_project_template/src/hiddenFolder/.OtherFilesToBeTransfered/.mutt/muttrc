@@ -1,0 +1,23 @@
+# ================  IMAP ====================
+set imap_user = reports@balunstech.com
+set imap_pass = jovitha1!
+set spoolfile = imaps://mail.balunstech.com/INBOX
+set folder = imaps://mail.balunstech.com/
+set record="imaps://mail.balunstech.com/[Gmail]/Sent Mail"
+set postponed="imaps://mail.balunstech.com/[Gmail]/Drafts"
+set mbox="imaps://mail.balunstech.com/[Gmail]/All Mail"
+set header_cache = "~/.mutt/cache/headers"
+set message_cachedir = "~/.mutt/cache/bodies"
+set certificate_file = "~/.mutt/certificates"
+# ================  SMTP  ====================
+set smtp_url = "smtp://reports@balunstech.com@mail.balunstech.com:587/"
+set smtp_pass = jovitha1!
+set ssl_force_tls = no # Require encrypted connection# ================  Composition  ====================
+set editor = "vim"      # Set your favourite editor.
+set edit_headers = yes  # See the headers when editing
+set charset = UTF-8     # value of $LANG; also fallback for send_charset
+# Sender, email address, and sign-off line must match
+unset use_domain        # because joe@localhost is just embarrassing
+set realname = "Baluns Report"
+set from = "reports@balunstech.com"
+set use_from = yes

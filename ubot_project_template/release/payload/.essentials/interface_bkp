@@ -1,0 +1,36 @@
+# /etc/network/interfaces -- configuration file for ifup(8), ifdown(8)
+ 
+# The loopback interface
+#auto lo
+#iface lo inet loopback
+
+#iface atml0 inet dhcp
+
+# Wired or wireless interfaces
+auto enp1s0
+allow-hotplug enp1s0
+iface enp1s0 inet static
+	address 192.168.1.241
+	netmask 255.255.255.0
+	network 192.168.1.0
+	gateway 192.168.1.1
+
+allow-hotplug enp1s0:0
+iface enp1s0:0 inet static
+	address 192.168.2.222
+	netmask 255.255.255.0
+	network 192.168.2.0
+	gateway 192.168.2.1
+auto enp1s0:0
+
+# Ethernet/RNDIS gadget (g_ether)
+# ... or on host side, usbnet and random hwaddr
+iface usb0 inet static
+	address 192.168.7.2
+	netmask 255.255.255.0
+	network 192.168.7.0
+	gateway 192.168.7.1
+#
+# Bluetooth networking
+iface bnep0 inet dhcp
+

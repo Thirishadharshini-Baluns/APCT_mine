@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<application_configurations alias="Application">
+	<app_configs alias="App Configs">		<!-- Command ID for this section is 1 -->
+		<template_controls alias="Template controls" status="enable" role="operator">
+			<apply_threshold status="control" id="0" type="boolean" paramTitle="Enable Thresholding the Image" default="0">0</apply_threshold>
+			<method status="control" id="1" type="dropdown" options="THRESH_BINARY,THRESH_BINARY_INV,THRESH_TRUNC,THRESH_TOZERO" paramTitle="Select Threshold Type" default="0">0</method>
+			<variation status="control" id="2" type="slider" paramTitle="Enter Threshold limit" min="0" max="255" step="1" default="50">30</variation>	
+			<update_template status="control" id="5" type="button" paramTitle="Press this button to update current image as template" default="SAVE">SAVE</update_template>		   
+		</template_controls>
+		
+		<algorithm_controls alias="Algorithm controls" status="enable" role="operator">
+			<image_type status="control" id="24" type="dropdown" options="MONO,COLOR" paramTitle="Select Image Type for process" default="0">0</image_type>
+			<threshold_type status="control" id="26" type="dropdown" options="THRESH_BINARY,THRESH_BINARY_INV,THRESH_TRUNC,THRESH_TOZERO" paramTitle="Select Threshold Type" default="0">0</threshold_type>
+			<threshold_value status="control" id="27" type="slider" paramTitle="Enter Threshold limit" min="0" max="255" step="1" default="50">30</threshold_value>	
+			<noise_reduction status="control" id="29" type="integer" paramTitle="Enter the number of iterations of morphological open to be performed" default="2">2</noise_reduction>
+			<post_reduction status="control" id="3" type="integer" paramTitle="Enter the number of iterations of morphological open to be performed" default="2">2</post_reduction>
+			<size_ratio status="control" id="25" type="float" paramTitle="Enter the size ratio" min="0.2" max="1.0" default="0.5">1</size_ratio>
+		</algorithm_controls>
+		
+		<result_and_display alias="Result and Controls" status="enable" role="operator">	    	
+		<img_display status="control" id="28" type="dropdown" options="Input,Template, Temp_Key, Input_Key, Diff_img, Post_img,Output" paramTitle="Select Image Type for display" default="0">0</img_display>
+	    <overlay_error status="control" id="4" type="boolean" paramTitle="Overlay difference image upon the input image" default="0">1</overlay_error>
+		<verification_criteria status="control" id="7" type="dropdown" options="PERCENTAGE,PARTICLES" paramTitle="Select verification method" default="0">0</verification_criteria>
+	    <match_percentage status="control" id="6" type="integer" paramTitle="Enter match percentage " min="0" max="100" default="95">95</match_percentage>
+	    <max_particle_size status="control" id="8" type="integer" paramTitle="Enter the maximum size of the particle allowed" min="0" default="10">10</max_particle_size>
+	    <max_number_of_particles status="control" id="9" type="integer" paramTitle="Enter the maximum number of particles allowed" min="0" default="10">10</max_number_of_particles>
+		 </result_and_display>
+		 <output_settings alias="Output Settings" status="enable" role="operator">
+				<output1_active_state status="control" id="10" type="dropdown" options="HIGH on Failure Matching" paramTitle="Output state when a Sucessful" default="0">0</output1_active_state>
+				<output1_active_time status="control" id="11" type="integer" paramTitle="Active time in ms" min="0.01" max="1000" step="0.01" default="3">10</output1_active_time>
+				<output2_active_state status="control" id="12" type="dropdown" options="HIGH on Successful" paramTitle="Output state failure" default="0">0</output2_active_state>
+				<output2_active_time status="control" id="13" type="integer" paramTitle="Active time in ms" min="0.01" max="1000" step="0.01" default="3">10</output2_active_time>
+		 </output_settings>
+	</app_configs>
+	<quick_menu alias="Operator Panel">		<!-- Command ID for this section is 1 -->		
+		<no_of_pass status="indicator" id="15" type="integer" paramTitle="Displays the No of Pass" default="0">0</no_of_pass>
+		<no_of_fail status="indicator" id="16" type="integer" paramTitle="Displays the No of Fail" default="0">0</no_of_fail>			
+		<cycle_speed status="indicator" id="14" type="integer" paramTitle="Displays the processed Frame per Minute" default="0">0</cycle_speed>
+		<reset_counter status="control" id="17" type="button" paramTitle="Press to reset the count" default="RESET">RESET</reset_counter>
+		<result status="indicator" id="18" type="integer" paramTitle="Displays the reslt status" default="0">0</result>
+	    <job_cfg status="control" id="19" type="dropdown" options="JOB_1, JOB_2, JOB_3, JOB_4, JOB_5" paramTitle="Select Job Type" default="0">0</job_cfg>
+	    <change_name status="control" id="20" type="string" paramTitle="Change the Job Name" default="Default">Default</change_name>
+	    <current_job status="indicator" id="21" type="string" paramTitle="Current Job Select Name" default="Default">Default</current_job>
+		<load_job status="control" id="22" type="button" paramTitle="Press to load the Job" default="LOAD">LOAD</load_job>
+		<save_job status="control" id="23" type="button" paramTitle="Press to save the Job" default="LOAD">SAVE</save_job>	
+		
+	</quick_menu>
+	
+	<tab_menu alias="Tab Menu">
+<tag_1 tag="Result"/>
+<tag_2 tag="Job_CFG"/>
+<tag_count count="2"/>
+</tab_menu>
+
+	<roi_selection alias="Region of Interest">		<!-- Command ID for this section is 2 -->
+		<roi_1 alias="ROI 1" status="enable" color="teal" role="operator">
+			<roi_start_x status="control" id="0" type="integer" paramTitle="Set ROI Start X" default="0">0</roi_start_x>
+			<roi_start_y status="control" id="1" type="integer" paramTitle="Set ROI Start Y" default="0">0</roi_start_y>
+			<roi_width status="control" id="2" type="integer" paramTitle="Set ROI Start Width" default="50">50</roi_width>
+			<roi_height status="control" id="3" type="integer" paramTitle="Set ROI Start Height" default="50">50</roi_height>
+		</roi_1>
+			</roi_selection>
+</application_configurations>
+<!-- APP_VERSION:1.2.3  -->
+<!-- ###################################	USAGE INSTRUCTIONS/RULES	######################################
+
+1. Category (eg: app_configs, etc. in current example)
+ 	> creates a separate set of options/sub-categories under Application section in the Web-GUI
+ 	> this tag should have the below attributes
+ 		> alias - category name which should be displayed in the GUI
+ 	> controls can be grouped under this Category based on Application (refer below example)
+ 	> Example Applications: 1D Barcode Scanner, QR Code Scanner, Pharmacode Scanner, etc.
+
+2. Sub-Category (eg: threshold, hough_circle, etc.)
+	> creates a set of options/parameters under each Category
+	> this tag should have the below attributes
+		> alias - name which should be listed in the dropdown under each category (eg: alias="Thresholding")
+		> status - show/hide the control from the GUI in all access levels (eg: status="enable/disable")
+		> role - show/hide the control in the GUI based on access levels (eg: role="operator/supervisor/developer")
+	> controls which needs different level of access can be grouped and can be assigned with role attribute
+	
+3. Parameter (eg: threshold_value, threshold_limit, etc.)
+	> this is the actual parameter which gets populated as controls in the GUI
+	> this tag should have the below attributes
+		> status - to show or hide the control (enable/disable)
+		> id - this id will be used as a reference by the application. So enter unique ID.
+		> type - type of control which should be populated in the GUI (eg: type="boolean/string/integer/float/double/dropdown/radio/button")
+			> boolean, string, integer, float, double are standard data types used in C++
+			> dropdown & radio is equivalent to enum option which has defined number/list of options
+			> if type is dropdown/radio then it should be followed by another attribute called "options"
+			> options attribute should have the list of options for the corresponding dropdown/radio
+			> eg: type="dropdown" options="THRESH_BINARY,THRESH_BINARY_INV,THRESH_TRUNC,THRESH_TOZERO_INV"
+			> button type will generate an event which will send command to application
+		
+		> default - the value which should be taken while resetting the controls/parameters
+		> color - applicable only for ROI section. Below is a list of possible colors
+
+			white, silver, gray, black, red, maroon, yellow, olive, lime, green, aqua, teal, blue, navy, fuchsia, purple
+
+NOTE:
+Ensure that you are following the typical XML file standard while creating nodes/tags apart from the above set of rules
+		
+########################################################################################################## -->

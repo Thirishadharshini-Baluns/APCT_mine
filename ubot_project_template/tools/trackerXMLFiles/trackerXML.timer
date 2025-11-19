@@ -1,0 +1,10 @@
+[Unit]
+Description=Runs Tracker every minute
+
+[Timer]
+# Run every minute
+OnCalendar=*:*:00
+Unit=trackerXML.service
+
+[Install]
+WantedBy=timers.target

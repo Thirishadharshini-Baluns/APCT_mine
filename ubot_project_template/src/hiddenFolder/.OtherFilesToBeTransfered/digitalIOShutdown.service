@@ -1,0 +1,14 @@
+[Unit]
+Description=To Shutdown DIO
+DefaultDependencies=no
+Before=shutdown.target reboot.target halt.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/bin/true
+ExecStop=/home/ubilinux/.digitalIO/digitalIOShutdown.sh
+
+[Install]
+WantedBy=halt.target reboot.target shutdown.target

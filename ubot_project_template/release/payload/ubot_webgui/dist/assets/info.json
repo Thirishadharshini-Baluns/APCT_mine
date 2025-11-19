@@ -1,0 +1,9 @@
+{
+    "footer": {
+        "enableFooter": true,
+        "showPoweredBy": true,
+        "showEmailId": true,
+        "emailId": "info@solitontech.com",
+        "version": "1.2.3"
+    }
+}

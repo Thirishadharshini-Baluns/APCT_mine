@@ -1,0 +1,540 @@
+*****************************************************************************************************************
+Release_Version       : v16.3.2
+Supported_NUERA_OS    : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Supported_UBOT_OS     : 4.9.45-ubilinux+_#2_SMP_Fri_Sep_8_10:51:36_IST_2017
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v16.3.1
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Done
+Changes_Done          : a) Added a page under "Peripherals" for 'Encoder Module related configurations"
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+                        c) Green lines will be seen on the last 8 column pixels if the resolution is above 1032
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v16.3.0
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Done
+Changes_Done          : a) Fixed memory leak issue in serial data transfer part
+                        b) Updates for flash and install scripts
+                        c) Added a method called record_current_app_variables() to save variables
+                        d) Updated auto_populate script to create record_current_app_variables() function contents
+                        e) Added logic in the manage_cmd_srvr() function to look for variables save request
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v16.2.8
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Done
+Changes_Done          : a) Bug fix in DATA server update rate by introducing timing based update for repeating DATA
+                        b) Added a contant to store the no of Indicators defined in the application_configurations.cml file
+                        c) Removed unnecessary Mat clone() methods
+                        d) Updated auto_populate script to throw error if some attributes are missing
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v16.2.7
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Done
+Changes_Done          : a) Bug fix in Camera streamer due to change of function scope
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+                        c) Indicator value will reset after each update(Has to be fixed on the Web-GUI end)
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v16.2.6
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Done
+Changes_Done          : a) Added missing template function to set precision and convert to string
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+                        c) Indicator value will reset after each update(Has to be fixed on the Web-GUI end)
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v16.2.5
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Done
+Changes_Done          : a) Fixed bug in auto_populate script by introducing command to remove
+                            leading spaces in each line of XML file
+                        b) Added a template fn to set precision before converting variables to string
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+                        c) Indicator value will reset after each update(Has to be fixed on the Web-GUI end)
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v16.2.4
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Done
+Changes_Done          : a) Fixed Data server hdnging issue by removing app_version node from application_configuration.xml file
+                        b) Added a logic to skip TCP Image send if the JPEG image is of size > 25K bytes
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+                        c) Indicator value will reset after each update(Has to be fixed on the Web-GUI end)
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v16.2.3
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Done
+Changes_Done          : a) Fixed a bug in auto_populate script
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+                        c) Indicator value will reset after each update(Has to be fixed on the Web-GUI end)
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v16.2.2
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Done
+Changes_Done          : a) Added APP_VERSION to application_configurations.xml file
+                        b) Removed Example section
+                        c) Added script to copy dependencies from release branch of nayanam_pjt_tmplt repo in to template_master branch of nuera_apps repo
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+                        c) Indicator value will reset after each update(Has to be fixed on the Web-GUI end)
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v16.2.1
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Done
+Changes_Done          : a) Fixed bug in auto-populate script
+                        b) Moved APP_VERSION definition to app_constants.hpp
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+                        c) Indicator value will reset after each update(Has to be fixed on the Web-GUI end)
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v16.2.0
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Done
+Changes_Done          : a) Added script to Auto Populate app_constants, app_variables and app_configs
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+                        c) Indicator value will reset after each update(Has to be fixed on the Web-GUI end)
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v16.1.0
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Done
+Changes_Done          : a) Added a custom TCP server for managing read/write operations from process_image() function.
+                        b) Updated example code section in process_image function.
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+                        c) Indicator value will reset after each update(Has to be fixed on the Web-GUI end)
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v16.0.0
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Done
+Changes_Done          : a) Updated the entire commenting format and added comment blocks for all necessary header files.
+                        b) Modified the interface name for SensorSettings class
+                        c) Updated SNAPSHOT option to save multiple files with indexed file name
+                        d) Added a Launch Configuration (GET_STATUS_LOG) to watch and read the script.log which
+                            collects the terminal prints when running the application directly from the Eclipse.
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+                        c) Indicator value will reset after each update(Has to be fixed on the Web-GUI end)
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.11.1
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : no
+Test_Status           : Done
+Changes_Done          : a) Removed PLC server as MODBUS communication will be used as default for PLC's
+                        b) Updated TCP data flags to avoid memory leak
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+                        c) Indicator will update only if there is a change in the state and
+                        will reset after each update(Has to be fixed on the Web-GUI end)
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.11.0
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : no
+Test_Status           : Done
+Changes_Done          : a) Updated .main.sh script to support EXE upload through Web-GUI
+                        b) Set max possible Quality factor for JPEG compression as 80%
+                        c) Added MODBUS communication library, along with example code
+                        d) Updated STATUSBAR_MSG to be sent to the DATA Client only if there is a change in
+                        the status msg
+                        e) Changed APP variable indicator update directly from Process Image function using
+                        a vector <struct {int,string}> and only if there is a change in the state of the
+                        variable using local variables.
+                        f) Added vector under app_configs to store the serial_data and tcp_data to be sent
+                        to the corresponding clients
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+                        c) Indicator will update only if there is a change in the state and
+                        will reset after each update(Has to be fixed on the Web-GUI end)
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.10.6
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : no
+Test_Status           : Done
+Changes_Done          : a) Bug Fix in the Web-GUI Login user name
+                        b) Bug: WiFi not launching due to unavailable executable permission for scripts and exe's
+                           Fix: Added permission for the files to execute
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.10.5
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : no
+Test_Status           : Done
+Changes_Done          : a) Bug Fix in the Web-GUI
+                        b) Bug: Application crashing due to sudden surge in data server due to repeated capture failed event being sent as command to GUI
+                           Fix: Added a delay if capture fails
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.10.4
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : no
+Test_Status           : Yet-to-Test
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.10.3
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : no
+Test_Status           : Yet-to-Test
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+                        b) Auto Exposure is not supported for AR0134 sensor
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.10.2
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : no
+Test_Status           : Yet-to-Test
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+						b) Auto Exposure is not supported for AR0134 sensor
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.10.1
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : no
+Test_Status           : Yet-to-Test
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+						b) Auto Exposure is not supported for AR0134 sensor
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.9.1
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : no
+Test_Status           : Yet-to-Test
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+						b) Auto Exposure is not supported for AR0134 sensor
+						c) White balancing algo turns the output image black if the input image is completely saturated
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.9
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : no
+Test_Status           : Yet-to-Test
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+						b) Auto Exposure is not supported for AR0134 sensor
+						c) White balancing algo turns the output image black if the input image is completely saturated
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.8
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : no
+Test_Status           : Yet-to-Test
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+						b) Auto Exposure is not supported for AR0134 sensor
+						c) White balancing algo turns the output image black if the input image is completely saturated
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.7
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : no
+Test_Status           : Yet-to-Test
+Known_Issues          : a) Image transition is not smooth when resolution is increased (below 640*480)
+						b) Auto Exposure is not supported for AR0134 sensor
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.6
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : no
+Test_Status           : Yet-to-Test
+Known_Issues          : Image transition is not smooth when resolution is increased (below 640*480)
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.5
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : no
+Customers_release     : no
+Test_Status           : Pending Approval
+Known_Issues          : VPU encoder fails while re-initialise
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.4c
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : no
+Customers_release     : no
+Test_Status           : Pending Approval
+Known_Issues          : a) VPU encoder fails to re-initialise while changing the resolution
+						
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.4
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : no
+Customers_release     : no
+Test_Status           : Pending Approval
+Known_Issues          : a) MT9V024 Sensor will give noisy images at lower trigger frequencies(waiting for clarification from ONSemi)
+						b) VPU encoder fails to re-initialise while changing the resolution
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.3
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Tested
+Known_Issues          : MT9V024 Sensor will give noisy images at lower trigger frequencies(waiting for clarification from ONSemi)
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.2
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Tested
+Known_Issues          : MT9V024 Sensor will give noisy images at lower trigger frequencies(waiting for clarification from ONSemi)
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.1
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Tested
+Known_Issues          : MT9V024 Sensor will give noisy images at lower trigger frequencies(waiting for clarification from ONSemi)
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v15.0
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : no
+Test_Status           : Tested
+Known_Issues          : (i) MT9V024 Sensor will give noisy images at lower trigger frequencies(waiting for clarification from ONSemi)
+						(ii) AR0134 image_start x and y setting option removed because of the issue in setting the width and height  
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v14.0
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : no
+Test_Status           : Tested
+Known_Issues          : Sensor will give noisy images at lower trigger frequencies(waiting for clarification from ONSemi)
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_v13.5
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : no
+Customers_release     : no
+Test_Status           : Tested
+Known_Issues          : Sensor will give noisy images at lower trigger frequencies(waiting for clarification from ONSemi)
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_Template_v13.4
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Tested
+Known_Issues          : Sensor will give noisy images at lower trigger frequencies(as the fix for this issue
+						intoruduces color lines at trigger mode, we removed it)
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_Template_v13.3
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Tested
+Known_Issues          : Sensor giving color pixel values at lower resolutions for black regions
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_Template_v13.2
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Tested
+Known_Issues          : Sensor giving color pixel values at lower resolutions for black regions
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_Template_v13.1
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Tested
+Known_Issues          : NIL
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_Template_v13.0
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Tested
+Known_Issues          : NIL
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_Template_v12.1
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Tested
+Known_Issues          : NIL
+
+
+*****************************************************************************************************************
+Release_Version       : NUERA_Template_v12.0
+Compatible_Toolchain  : fslc-x11/2.2.4
+Supported_OS          : 4.1.38-rt45-fslc+gee67fc7_#7_SMP_PREEMPT_RT_Wed_Jul_18_15:49:26_IST_2018
+Developer_release     : yes
+Customers_release     : yes
+Test_Status           : Tested
+Known_Issues          : NIL
+
+
+*****************************************************************************************************************
+NUERA_Template_v11.0
+
+**************************************************************
+NUERA_Template_v10.0
+
+**************************************************************
+NUERA_Template_v9.0
+
+**************************************************************
+NUERA_Template_v8.0
+
+**************************************************************
+NUERA_Template_v7.0
+
+**************************************************************
+NUERA_Template_v6.0
+
+**************************************************************
+NUERA_Template_v5.0
+
+**************************************************************
+NUERA_Template_v4.0
+
+**************************************************************
+NUERA_Template_v3.0
+
+**************************************************************
+NUERA_Template_v2.0
+
+**************************************************************
+NUERA_Template_v1.0

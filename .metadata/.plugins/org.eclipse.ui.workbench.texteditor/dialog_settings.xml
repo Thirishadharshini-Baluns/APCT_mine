@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<section name="org.eclipse.ui.texteditor.FindReplaceDialog">
+		<item key="selection" value="mask_image"/>
+		<item key="wrap" value="false"/>
+		<item key="casesensitive" value="false"/>
+		<item key="wholeword" value="false"/>
+		<item key="incremental" value="false"/>
+		<item key="isRegEx" value="false"/>
+		<list key="findhistory">
+			<item value="mask_image"/>
+			<item value="CALIB_UPDATE"/>
+			<item value="graph"/>
+			<item value="calib"/>
+			<item value="CV_16UC3"/>
+			<item value="format"/>
+			<item value="threshold"/>
+			<item value="xml"/>
+			<item value="ubilinux"/>
+			<item value="below_check"/>
+			<item value="above_check"/>
+			<item value="a.gra"/>
+			<item value="img_display"/>
+			<item value="NG_shift_batch_path"/>
+			<item value="graph_global"/>
+		</list>
+		<list key="replacehistory">
+		</list>
+	</section>
+	<section name="org.eclipse.ui.texteditor.FindReplaceDialog_dialogBounds">
+		<item key="DIALOG_X_ORIGIN" value="1285"/>
+		<item key="DIALOG_Y_ORIGIN" value="400"/>
+		<item key="DIALOG_WIDTH" value="363"/>
+		<item key="DIALOG_HEIGHT" value="437"/>
+		<item key="DIALOG_FONT_NAME" value="1|Ubuntu|11.0|0|GTK|1|"/>
+	</section>
+</section>

@@ -1,0 +1,8 @@
+[Unit]
+Description=XML Tracker
+
+[Service]
+ExecStart=/home/ubilinux/.trackerXML.sh
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the status of  "AdvancePCT" and toggle DIO0 pin
+
+[Service]
+ExecStart=/home/ubilinux/.digitalIO/digitalIOStart.sh
+User=root
+Group=root
+
+[Install]
+WantedBy=default.target

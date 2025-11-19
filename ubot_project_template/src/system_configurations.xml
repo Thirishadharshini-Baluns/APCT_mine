@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<system_configurations alias="Camera">
+    <info alias="Info" status="enable">
+        <software status="enable" alias="Software">
+            <application status="indicator" type="string">Print-Verifier</application>
+            <version status="indicator" type="string">2.1</version>
+            <base_template status="indicator" type="string">2.0</base_template>
+        </software>
+        <hardware status="enable" alias="Hardware">
+            <camera_SNo status="indicator" type="string">UN-KNOWN</camera_SNo>
+            <MAC_ID status="indicator" type="string">UN-KNOWN</MAC_ID>
+            <sensor_type status="indicator" type="string">6MP</sensor_type>
+            <mother_board_SNo status="indicator" type="string">UN-KNOWN</mother_board_SNo>
+            <power_board_SNo status="indicator" type="string">UN-KNOWN</power_board_SNo>
+            <sensor_board_SNo status="indicator" type="string">UN-KNOWN</sensor_board_SNo>
+            <light_board_SNo status="disable" type="string">NA</light_board_SNo>
+        </hardware>
+        <firmware status="enable" alias="Firmware">
+            <kernel_version status="indicator" type="string">16.04</kernel_version>
+            <kernel_release status="indicator" type="string">16.0</kernel_release>
+            <IO_FW_version status="indicator" type="string">1.4</IO_FW_version>
+        </firmware>
+    </info>
+    <sensor_config alias="Image Sensor" status="enable">
+        <sensor_1 alias="Sensor 1" status="enable" id="51">
+            <enable_trigger_mode status="control" id="1" type="boolean" paramTitle="Enable/Disable Trigger Mode" default="0">0</enable_trigger_mode>
+            <image_start_x status="control" id="2" type="integer" paramTitle="Set Image starting position from left(X1), min/max depends on the Sensor choosen" min="0" max="1280" step="8" unit="px" default="0">0</image_start_x>
+            <image_start_y status="control" id="3" type="integer" paramTitle="Set Image starting position from top(Y1), min/max depends on the Sensor choosen" min="0" max="960" step="8" unit="px" default="0">0</image_start_y>
+            <image_width status="control" id="4" type="integer" paramTitle="Set Image Width(X2), min/max depends on the Sensor choosen" min="0" max="3072" step="8" unit="px" default="640">700</image_width>
+            <image_height status="control" id="5" type="integer" paramTitle="Set Image Height(Y2), min/max depends on the Sensor choosen" min="0" max="2048" step="8" unit="px" default="480">700</image_height>
+            <enable_auto_exposure status="control" id="6" type="boolean" paramTitle="Enable/Disable Auto Exposure" default="0">0</enable_auto_exposure>
+            <exposure_time status="control" id="7" type="float" paramTitle="Set Exposure Time(ms), min=0.02, max=1000" min="0.02" max="1000.00" step="0.01" unit="ms" default="0.10">5.60</exposure_time>
+            <enable_white_balancing status="control" id="8" type="boolean" paramTitle="Enable/Disable White Balancing" default="0">0</enable_white_balancing>
+            <low_value status="control" id="9" type="integer" paramTitle="Set White balancing Low Value, min=0, max=255, step=1" min="0" max="255" step="1" default="30">1</low_value>
+            <high_value status="control" id="10" type="integer" paramTitle="Set White balancing High Value, min=0, max=255, step=1" min="0" max="3000" step="1" default="230">1</high_value>
+            <enable_auto_again status="control" id="11" type="boolean" paramTitle="Enable/Disable Auto Analog Gain" default="0">1</enable_auto_again>
+            <again_value status="control" id="12" type="float" paramTitle="Set Analog Gain, min=1, max=4, step=0.25" min="1" max="4" step="0.25" default="1.00">1.00</again_value>
+            <enable_auto_dgain status="control" id="13" type="boolean" paramTitle="Enable/Disable Auto Digital Gain" default="0">1</enable_auto_dgain>
+            <dgain_gr_value status="control" id="14" type="float" paramTitle="Set Digital Green1 (Gr) Gain, refer datasheet for min/max values" min="0.1" max="4.00" step="0.1" default="1.00">1.00</dgain_gr_value>
+            <dgain_b_value status="control" id="15" type="float" paramTitle="Set Digital Blue Gain, refer datasheet for min/max values" min="0.1" max="4.00" step="0.1" default="1.00">1.00</dgain_b_value>
+            <dgain_r_value status="control" id="16" type="float" paramTitle="Set Digital Red Gain, refer datasheet for min/max values" min="0.1" max="4.00" step="0.1" default="1.00">1.00</dgain_r_value>
+            <dgain_gb_value status="control" id="17" type="float" paramTitle="Set Digital Green2 (Gb) Gain, refer datasheet for min/max values" min="0.1" max="4.00" step="0.1" default="1.00">1.00</dgain_gb_value>
+            <save_as_BMP status="control" id="18" type="button" default="0">SAVE</save_as_BMP>
+        </sensor_1>
+        <sensor_2 alias="Sensor 2" status="disable" id="52">
+            <enable_trigger_mode status="control" id="1" type="boolean" paramTitle="Enable/Disable Trigger Mode" default="0">0</enable_trigger_mode>
+            <image_start_x status="control" id="2" type="integer" paramTitle="Set Image starting position from left(X1), min/max depends on the Sensor choosen" min="0" max="1280" step="8" unit="px" default="0">0</image_start_x>
+            <image_start_y status="control" id="3" type="integer" paramTitle="Set Image starting position from top(Y1), min/max depends on the Sensor choosen" min="0" max="960" step="8" unit="px" default="0">0</image_start_y>
+            <image_width status="control" id="4" type="integer" paramTitle="Set Image Width(X2), min/max depends on the Sensor choosen" min="0" max="1280" step="8" unit="px" default="640">640</image_width>
+            <image_height status="control" id="5" type="integer" paramTitle="Set Image Height(Y2), min/max depends on the Sensor choosen" min="0" max="960" step="8" unit="px" default="480">480</image_height>
+            <enable_auto_exposure status="control" id="6" type="boolean" paramTitle="Enable/Disable Auto Exposure" default="0">0</enable_auto_exposure>
+            <exposure_time status="control" id="7" type="float" paramTitle="Set Exposure Time(ms), min=0.02, max=1000" min="0.02" max="1000.00" step="0.01" unit="ms" default="0.10">0.10</exposure_time>
+            <enable_white_balancing status="control" id="8" type="boolean" paramTitle="Enable/Disable White Balancing" default="0">0</enable_white_balancing>
+            <low_value status="control" id="9" type="integer" paramTitle="Set White balancing Low Value, min=0, max=255, step=1" min="0" max="255" step="1" default="30">30</low_value>
+            <high_value status="control" id="10" type="integer" paramTitle="Set White balancing High Value, min=0, max=255, step=1" min="0" max="255" step="1" default="230">230</high_value>
+            <enable_auto_again status="control" id="11" type="boolean" paramTitle="Enable/Disable Auto Analog Gain" default="0">0</enable_auto_again>
+            <again_value status="control" id="12" type="float" paramTitle="Set Analog Gain, min=1, max=4, step=0.25" min="1" max="4" step="0.25" default="1.00">1.00</again_value>
+            <enable_auto_dgain status="control" id="13" type="boolean" paramTitle="Enable/Disable Auto Digital Gain" default="0">0</enable_auto_dgain>
+            <dgain_gr_value status="control" id="14" type="float" paramTitle="Set Digital Green1 (Gr) Gain, refer datasheet for min/max values" min="0.1" max="4.00" step="0.1" default="1.00">1.00</dgain_gr_value>
+            <dgain_b_value status="control" id="15" type="float" paramTitle="Set Digital Blue Gain, refer datasheet for min/max values" min="0.1" max="4.00" step="0.1" default="1.00">1.00</dgain_b_value>
+            <dgain_r_value status="control" id="16" type="float" paramTitle="Set Digital Red Gain, refer datasheet for min/max values" min="0.1" max="4.00" step="0.1" default="1.00">1.00</dgain_r_value>
+            <dgain_gb_value status="control" id="17" type="float" paramTitle="Set Digital Green2 (Gb) Gain, refer datasheet for min/max values" min="0.1" max="4.00" step="0.1" default="1.00">1.00</dgain_gb_value>
+            <save_as_BMP status="control" id="18" type="button" default="0">SAVE</save_as_BMP>
+        </sensor_2>
+    </sensor_config>
+    <network_config alias="Network" status="enable">
+        <eth0 alias="Ethernet" status="enable" id="53">
+            <ip_address status="control" id="1" type="string" text="ipv4" paramTitle="Enter a valid IP address. Value reflects in the camera once restarted" default="192.168.1.221">192.168.1.221</ip_address>
+            <ip_netmask status="indicator" id="2" type="string" text="ipv4" paramTitle="This parameter is readonly" default="255.255.255.0">255.255.255.0</ip_netmask>
+            <ip_network status="indicator" id="3" type="string" text="ipv4" paramTitle="This parameter is readonly" default="192.168.1.0">192.168.1.0</ip_network>
+            <ip_gateway status="indicator" id="4" type="string" text="ipv4" paramTitle="This parameter is readonly" default="192.168.1.1">192.168.1.1</ip_gateway>
+        </eth0>
+        <wlan0 alias="WiFi" status="enable" id="54">
+            <WiFi_mode status="control" id="7" type="dropdown" options="Disable, Station Mode, Access Point Mode" paramTitle="Set the WiFi modes" default="0">0</WiFi_mode>
+            <ip_address status="control" id="1" type="string" text="ipv4" paramTitle="Enter a valid IP address. Value reflects in the camera once restarted" default="192.168.1.211">192.168.1.211</ip_address>
+            <ip_netmask status="indicator" id="2" type="string" text="ipv4" paramTitle="This parameter is readonly" default="255.255.255.0">255.255.255.0</ip_netmask>
+            <ip_network status="indicator" id="3" type="string" text="ipv4" paramTitle="This parameter is readonly" default="192.168.1.0">192.168.1.0</ip_network>
+            <ip_gateway status="indicator" id="4" type="string" text="ipv4" paramTitle="This parameter is readonly" default="192.168.1.1">192.168.1.1</ip_gateway>
+            <SSID status="control" id="5" type="string" paramTitle="Set the SSID for the WiFi" default="Baluns_MFG">Balunstech</SSID>
+            <PSWD status="control" id="6" type="string" paramTitle="Set the SSID for the WiFi" default="mfg@12345">mfg@12345</PSWD>
+            <AP_gateway status="control" id="8" type="string" paramTitle="Set the Gateway for AP Mode(Hotspot)" default="192.168.3.1">192.168.3.1</AP_gateway>
+            <AP_SSID status="control" id="9" type="string" paramTitle="Set the SSID for AP Mode(Hotspot)" default="nuera">ubot</AP_SSID>
+            <AP_PSWD status="control" id="10" type="string" paramTitle="Set the PSK for AP Mode(Hotspot)" default="nuera@123">ubot@123</AP_PSWD>
+        </wlan0>
+    </network_config>
+    <peripheral_config alias="Peripheral" status="enable">
+        <strobe alias="Strobe" status="enable" id="55">
+            <enable_strobe status="control" id="1" type="boolean" paramTitle="Enable/Disable Strobe" default="1">1</enable_strobe>
+            <enable_manual_mode status="disable" id="2" type="boolean" paramTitle="Enable/Disable Manual Strobe Control(It is recommended to Enable Manual Mode)" default="1">1</enable_manual_mode>
+            <strobe_on_time status="control" id="3" type="integer" paramTitle="Set Manual Strobe ON Time(µs), valid if Manual Mode is Enabled min=10, max=3000" min="10" max="3000" step="10" unit="µs" default="1000">1000</strobe_on_time>
+        </strobe>
+        <tcp_server alias="TCP Server" status="enable" id="56">
+            <enable_image_server status="control" id="1" type="boolean" paramTitle="Enable/Disable IMAGE Server" default="1">1</enable_image_server>
+            <display_image_quality status="control" id="2" type="integer" paramTitle="Choose the Display Image Quality (min=25, max=100)" min="25" max="80" step="5" default="80">40</display_image_quality>
+            <enable_data_server status="control" id="3" type="boolean" paramTitle="Enable/Disable DATA Server" default="0">1</enable_data_server>
+            <enable_plc_server status="control" id="4" type="boolean" paramTitle="Enable/Disable PLC Server" default="0">0</enable_plc_server>
+        </tcp_server>
+        <serial alias="Serial" status="enable" id="57">
+            <enable_serial status="control" id="1" type="boolean" paramTitle="Enable/Disable Strobe" default="0">0</enable_serial>
+            <baud_rate status="control" id="2" type="dropdown" options="300,600,1200,2400,4800,9600,19200,38400,57600,115200,230400,460800,500000,576000,921600,1000000" paramTitle="Select BaudRate" default="9">9</baud_rate>
+            <parity status="control" id="3" type="dropdown" options="NONE,ODD,EVEN" paramTitle="Set Parity" default="0">0</parity>
+            <bits status="control" id="4" type="dropdown" options="5,6,7,8" paramTitle="Set Character Size" default="3">3</bits>
+            <stop_bits status="control" id="5" type="dropdown" options="1,2" paramTitle="Set Stopbits" default="0">0</stop_bits>
+            <flow_control status="control" id="6" type="dropdown" options="NONE,RTSCTS,XONXOFF" paramTitle="Select Flow Control" default="0">0</flow_control>
+        </serial>
+        <encoder_module alias="Encoder Module" status="enable" id="58">
+            <ip_addr status="control" id="1" type="string" text="ipv4" paramTitle="Enter the IP address of the Encoder Module from which the configs should be retrieved" default="192.168.1.220">192.168.1.220</ip_addr>
+            <port_operation status="control" id="2" type="dropdown" options="READ,WRITE" paramTitle="Select whether to Read or Write the configurations" default="0">0</port_operation>
+            <port status="control" id="3" type="dropdown" options="NONE,Port-1,Port-2,Port-3,Port-4,Port-5,Port-6,Port-7,Port-8,Port-9,Port-10,Port-11,Port-12,Port-13,Port-14" paramTitle="Select the port number for which the configs should be retrieved" default="0">0</port>
+            <position status="control" id="4" type="integer" paramTitle="Position at which Port should be Triggered" default="0">0</position>
+            <update_mode status="control" id="5" type="dropdown" options="READ,WRITE" paramTitle="Select whether to Read or Write the encoder configs" default="0">0</update_mode>
+            <encoder_PPR status="control" id="6" type="integer" paramTitle="PPR supported by the Encoder Module" default="0">0</encoder_PPR>
+            <trigger_reference status="control" id="7" type="dropdown" options="0,1" paramTitle="Select the Trigger Reference" default="0">0</trigger_reference>
+            <gear_ratio status="control" id="8" type="dropdown" options="1:1,1:2" paramTitle="Select the Gear Ratio" default="0">0</gear_ratio>
+        </encoder_module>
+    </peripheral_config>
+</system_configurations>
